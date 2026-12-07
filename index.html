@@ -1,367 +1,716 @@
-<!DOCTYPE HTML>
-<!--
-    Miniport by HTML5 UP
-    html5up.net | @ajlkn
-    Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
--->
-<html>
-
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
 <head>
-    <title>Anubhaw Kumar Sharma | Data Science & Analytics Specialist</title>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-    <link rel="stylesheet" href="assets/css/main.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anubhaw Kumar Sharma | Senior Analyst — Analytics Engineering &amp; GenAI Automation</title>
+  <meta name="description" content="Portfolio of Anubhaw Kumar Sharma — Senior Analyst specializing in Analytics Engineering, PySpark, Databricks, BigQuery, and GenAI/LLM Automation." />
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: '#0B0F17',
+            surface: '#111827',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar {
+      width: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0F17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    body {
+      background-color: #0B0F17;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .surface-card {
+      background-color: #111827;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .surface-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    /* Gentle Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Active Navigation State */
+    .nav-link.active {
+      color: #38bdf8;
+    }
+  </style>
 </head>
+<body class="bg-canvas text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
-<body class="is-preload">
+  <!-- Minimal Sticky Top Navigation + Reading Progress Bar -->
+  <header class="sticky top-0 z-50 bg-[#0B0F17]/90 backdrop-blur-md border-b border-slate-800/70">
+    <!-- Thin Reading Progress Bar -->
+    <div class="w-full h-[2px] bg-transparent">
+      <div id="readingProgress" class="h-full bg-gradient-to-r from-sky-400 to-indigo-400 w-0 transition-all duration-150"></div>
+    </div>
 
-    <!-- Nav -->
-    <nav id="nav">
-        <ul class="container">
-            <li><a href="#top">Top</a></li>
-            <li><a href="#experience">Experience</a></li>
-            <li><a href="#skills">Skills</a></li>
-            <li><a href="#projects">Projects</a></li>
-            <!-- <li><a href="#certifications">Certifications</a></li>
-            <li><a href="#education">Education</a></li>
-            <li><a href="#achievements">Achievements</a></li>
-            <li><a href="#activities">Activities</a></li>
-            <li><a href="#contact">Contact</a></li> -->
-        </ul>
-    </nav>
-    
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <!-- Left Monogram Wordmark -->
+      <a href="#top" class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white hover:text-sky-400 transition-colors">
+        Anubhaw<span class="text-sky-400">.</span>
+      </a>
 
-    <!-- Nav -->
-    
+      <!-- Center Clean Navigation Links (Desktop) -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+        <a href="#experience" class="nav-link hover:text-slate-100 transition-colors">Experience</a>
+        <a href="#projects" class="nav-link hover:text-slate-100 transition-colors">Projects</a>
+        <a href="#skills-certs" class="nav-link hover:text-slate-100 transition-colors">Skills &amp; Certs</a>
+        <a href="#contact" class="nav-link hover:text-slate-100 transition-colors">Contact</a>
+      </nav>
 
-    <!-- Home -->
-    <article id="top" class="wrapper style1">
-        <div class="container">
-            <div class="row">
-                <div class="col-4 col-5-large col-12-medium">
-                    <span class="image fit"><img src="images/profilepic.jpeg" alt="" /></span>
-                </div>
-                <div class="col-8 col-7-large col-12-medium">
-                    <header>
-                        <h1>Hi. I'm <strong>Anubhaw</strong>.</h1>
-                    </header>
-                    <p>Data Science & Analytics Specialist with experience in creating data-driven solutions and
-                        optimizing performance evaluations.</p>
-                    <a href="#experience" class="button large scrolly">Scroll to explore more</a>
-                    <a href="https://drive.google.com/file/d/1IBuec7KoFt9T7mhti7bhIHkacm6sPEZT/view?usp=sharing"
-                        target="_blank" class="button large scrolly">Resume</a>
-                </div>
-            </div>
+      <!-- Right Single Resume CTA -->
+      <div class="hidden md:flex items-center">
+        <a href="https://drive.google.com/file/d/1IBuec7KoFt9T7mhti7bhIHkacm6sPEZT/view" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 hover:bg-sky-400 transition-colors">
+          <span>Resume</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+        </a>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="mobileMenuBtn" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/60 transition-colors">
+        <i id="mobileMenuIcon" class="fa-solid fa-bars text-base"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-800/80 bg-[#0B0F17] px-5 pt-3 pb-5 space-y-1.5">
+      <a href="#experience" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/60 hover:text-white">Experience</a>
+      <a href="#projects" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/60 hover:text-white">Projects</a>
+      <a href="#skills-certs" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/60 hover:text-white">Skills &amp; Certs</a>
+      <a href="#contact" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/60 hover:text-white">Contact</a>
+      <div class="pt-2">
+        <a href="https://drive.google.com/file/d/1IBuec7KoFt9T7mhti7bhIHkacm6sPEZT/view" target="_blank" rel="noopener noreferrer"
+           class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950">
+          <span>View Resume</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container (Readable max-w-5xl) -->
+  <main id="top" class="max-w-5xl mx-auto px-5 sm:px-8">
+
+    <!-- ==================== FOCUSED HERO SECTION ==================== -->
+    <section class="pt-16 pb-20 sm:pt-24 sm:pb-28">
+      <div class="max-w-3xl space-y-6">
+        <!-- Role Pill -->
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface border border-slate-800 text-xs font-mono text-sky-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Senior Analyst &middot; Analytics Engineering &amp; GenAI Automation</span>
         </div>
-    </article>
 
-    <!-- Experience -->
-    <article id="experience" class="wrapper style2">
-        <div class="container">
-            <header>
-                <h2>Experience</h2>
-            </header>
-            <div class="row aln-center">
-                <div class="col-12">
-                    <section class="box style1">
-                        <h3><i class="fas fa-briefcase" style="color: #2a2a2a; margin-right: 10px;"></i> MiQ
-                        </h3>
-                        <h4>Senior Analyst</h4>
-                        <span>Nov 2024 – Present | Bengaluru, Karnataka</span>
-                        <ul style="text-align: left; padding-left: 20px;">
-                          <li style="margin-bottom: 10px;">Collaborated with account and trading teams to design and deliver pre- and post-campaign performance insights, supporting strategic planning and media optimization for the Indian market.</li>
-                          <li style="margin-bottom: 10px;">Built and maintained interactive dashboards using Looker Studio to visualize campaign performance in real-time and provide transparency for stakeholders.</li>
-                          <li style="margin-bottom: 10px;">Implemented an automated reporting framework for post-campaign summaries, reducing turnaround time by 20% (1 full day) and accelerating strategic decision-making.</li>
-                          <li style="margin-bottom: 10px;">Supported execution of weather-synchronized campaigns by leveraging real-time weather data to activate geo-targeted ads, enhancing relevance and user engagement.</li>
-                          <li style="margin-bottom: 10px;">Contributed to cross-functional innovation projects to streamline data sources using APIs and LLMs (LangChain), improving the scalability and efficiency of insights delivery.</li>
-                          <li style="margin-bottom: 10px;">Utilized PySpark (Databricks), Python, SQL, Looker Studio, Excel, and PowerPoint to analyze data, build visualizations, and communicate insights effectively to business stakeholders.</li>
-                        </ul>
-                    </section>
-                </div>
-                <div class="col-12">
-                    <section class="box style1">
-                        <h3><i class="fas fa-briefcase" style="color: #2a2a2a; margin-right: 10px;"></i> Tredence Inc.
-                        </h3>
-                        <h4>Consultant (Data Analytics)</h4>
-                        <span>Jul 2022 – Nov 2024 | Bengaluru, Karnataka</span>
-                        <ul style="text-align: left; padding-left: 20px;">
-                            <li style="margin-bottom: 10px;">Created and optimized ITA reports for over 30,000 active
-                                associates across 2,500+ stores, significantly enhancing performance evaluations at
-                                various leadership levels in the fashion retail industry.</li>
-                            <li style="margin-bottom: 10px;">Optimized SQL queries, reducing compute resource usage by
-                                up to 45% (1.5TB to 700GB).</li>
-                            <li style="margin-bottom: 10px;">Worked with the demand and forecasting team to manage DAGs,
-                                created dashboards using prediction data, and uncovered business insights.</li>
-                            <li style="margin-bottom: 10px;">Developed Python scripts to automate SQL scripting and ER
-                                diagram generation for enterprise-level dataset modeling in Atom.Ai, an in-house
-                                product.</li>
-                            <li style="margin-bottom: 10px;">Worked with the metric & measurement team on finding
-                                business insights related to Returns & Exchange of the products.</li>
-                            <li style="margin-bottom: 10px;">Technologies: Google BigQuery, Tableau, Python, Airflow,
-                                Metric Insights, MS-Excel, HTML-CSS, JavaScript</li>
-                        </ul>
-                    </section>
-                </div>
-                <div class="col-12">
-                    <section class="box style1">
-                        <h3><i class="fas fa-briefcase" style="color: #2a2a2a; margin-right: 10px;"></i> HnCC BIT Sindri
-                        </h3>
-                        <h4>Mobile Application Developer</h4>
-                        <span>Nov 2019 – Jun 2022 | Dhanbad, Jharkhand</span>
-                        <ul style="text-align: left; padding-left: 20px;">
-                            <li style="margin-bottom: 10px;">Android application development using JAVA, XML, SQL, REST
-                                APIs.</li>
-                            <li style="margin-bottom: 10px;">Developed a spam removal application that achieved over
-                                20,000+ downloads within the first week.</li>
-                        </ul>
-                    </section>
-                </div>
-            </div>
+        <!-- Bold Headline -->
+        <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[3.5rem] tracking-tight text-white leading-[1.1]">
+          Anubhaw Kumar Sharma
+        </h1>
+
+        <!-- Concise 2-Sentence Summary -->
+        <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+          4.5+ years across ad-tech and fashion retail building scalable data pipelines, executive dashboards, and LLM-powered automation on <span class="text-white font-medium">Databricks</span>, <span class="text-white font-medium">BigQuery</span>, and <span class="text-white font-medium">AWS</span>. Focused on turning complex multi-source data into reliable, automated business decisions.
+        </p>
+
+        <!-- Primary CTA Buttons -->
+        <div class="flex flex-wrap items-center gap-3.5 pt-2">
+          <a href="https://drive.google.com/file/d/1IBuec7KoFt9T7mhti7bhIHkacm6sPEZT/view" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950 hover:bg-sky-400 transition-colors">
+            <i class="fa-solid fa-file-lines"></i>
+            <span>View Resume</span>
+          </a>
+          <a href="#contact"
+             class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl text-sm font-semibold bg-surface text-slate-100 border border-slate-700/80 hover:border-sky-400/50 hover:text-sky-300 transition-colors">
+            <span>Get in Touch</span>
+          </a>
+          <div class="flex items-center gap-2 pl-1">
+            <a href="https://linkedin.com/in/anubhaw19" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
+               class="p-3 rounded-xl bg-surface border border-slate-800 text-slate-400 hover:text-sky-400 hover:border-slate-700 transition-colors">
+              <i class="fa-brands fa-linkedin-in text-sm"></i>
+            </a>
+            <a href="https://github.com/anubhaw19" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
+               class="p-3 rounded-xl bg-surface border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-colors">
+              <i class="fa-brands fa-github text-sm"></i>
+            </a>
+          </div>
         </div>
-    </article>
+      </div>
 
-    <!-- Skills -->
-    <article id="skills" class="wrapper style3">
-        <div class="container">
-            <header>
-                <h2>Skills</h2>
-            </header>
-            <div class="row">
-                <div class="col-6 col-12-medium">
-                    <section class="box style1">
-                        <h3>Computer Languages:</h3>
-                        <p>Python, PySpark, SQL, Java, HTML-CSS</p>
-                    </section>
-                </div>
-                <div class="col-6 col-12-medium">
-                    <section class="box style1">
-                        <h3>Tools and Frameworks:</h3>
-                        <p>Git, Airflow, Docker, Web Scraping, Machine Learning Algorithms</p>
-                    </section>
-                </div>
-                <div class="col-6 col-12-medium">
-                    <section class="box style1">
-                        <h3>Platforms:</h3>
-                        <p>Google Cloud Platform, AWS, Databricks, Linux-CLI</p>
-                    </section>
-                </div>
-                <div class="col-6 col-12-medium">
-                    <section class="box style1">
-                        <h3>Software:</h3>
-                        <p>Tableau, Power BI, MS-Excel, Looker</p>
-                    </section>
-                </div>
-            </div>
+      <!-- Clean Horizontal 4-Stat Summary Row Separated by Subtle Dividers -->
+      <div class="mt-14 pt-10 border-t border-slate-800/80 grid grid-cols-2 lg:grid-cols-4 gap-y-8 gap-x-6 lg:divide-x lg:divide-slate-800/80">
+        <div class="lg:pr-6">
+          <div class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">5d &rarr; 30m</div>
+          <div class="text-xs sm:text-sm text-slate-400 mt-1">Reporting SLA</div>
         </div>
-    </article>
-
-    <!-- Projects -->
-    <article id="projects" class="wrapper style2">
-        <div class="container">
-            <header>
-                <h2>Projects</h2>
-            </header>
-            <div class="row aln-center">
-                <div class="col-4 col-6-medium col-12-small">
-                    <section class="box style2">
-                        <a href="https://medium.com/@anubhaw19/analysis-of-change-detection-of-jharia-coalfields-using-google-earth-engine-e207b02dce61"
-                            target="_blank" class="image featured"><img src="images/vegetation" alt="" /></a>
-                        <h3><i class="fas fa-project-diagram" style="color: #2a2a2a; margin-right: 10px;"></i>
-                            Vegetation analysis - Google Earth Engine</h3>
-                        <p>Analysis of the 20-year change in the Jharia Coal Fields caused by mining and allied
-                            activities (2000-2020).</p>
-                        <ul style="text-align: left; padding-left: 20px;">
-                            <li style="margin-bottom: 10px;">Built-up area has increased by 11.51%.</li>
-                            <li style="margin-bottom: 10px;">Vegetation area has decreased by 5.50%.</li>
-                            <li style="margin-bottom: 10px;">Water bodies has decreased by 28.57%.</li>
-                        </ul>
-                    </section>
-                </div>
-                <div class="col-4 col-6-medium col-12-small">
-                    <section class="box style2">
-                        <a href="https://github.com/Anubhaw19/Projects/tree/main/Analyzing%20Customer%20Behavior%20and%20Churn%20Prediction%20in%20Retail"
-                            target="_blank" class="image featured"><img src="images/customer.png" alt="" /></a>
-                        <h3><i class="fas fa-project-diagram" style="color: #2a2a2a; margin-right: 10px;"></i> Customer
-                            Behavior and Churn Prediction</h3>
-                        <p>Analyzed purchasing patterns of top 15 fashion retail brands to understand customer behavior,
-                            particularly in response to promotions.</p>
-                        <ul style="text-align: left; padding-left: 20px;">
-                            <li style="margin-bottom: 10px;">Developed a predictive machine learning model to identify
-                                customer churn, enhancing retention strategies for the brands.</li>
-                            <li style="margin-bottom: 10px;">Evaluated the effectiveness of different promotional
-                                strategies across multiple brands to optimize marketing efforts and increase customer
-                                loyalty.</li>
-                        </ul>
-                    </section>
-                </div>
-                <div class="col-4 col-6-medium col-12-small">
-                    <section class="box style2">
-                        <a href="https://github.com/hnccbits/3C-Coding-Contests-Calendar-App" target="_blank"
-                            class="image featured"><img src="images/c3.png" alt="" width="500" height="200" /></a>
-                        <h3><i class="fas fa-project-diagram" style="color: #2a2a2a; margin-right: 10px;"></i>Contests
-                            Calendar App</h3>
-                        <p>Developed an Android application that informs users about coding competitions across eight
-                            platforms, including platforms such as CodeChef, LeetCode, and Codeforces.</p>
-                        <ul style="text-align: left; padding-left: 20px;">
-                            <li style="margin-bottom: 10px;"> Users can add reminders for these competitions directly to
-                                their calendar</li>
-                            <li style="margin-bottom: 10px;"> Tool/Technology used JAVA, REST API,Calendar API, Retrofit
-                                Library,Firebase.</li>
-                        </ul>
-                    </section>
-                </div>
-            </div>
+        <div class="lg:px-6">
+          <div class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">250+ Cities</div>
+          <div class="text-xs sm:text-sm text-slate-400 mt-1">Weather-Synced Ad Delivery</div>
         </div>
-    </article>
-
-    <!-- Certifications -->
-     <!-- GCP-PDE certiication added -->
-    <article id="certifications" class="wrapper style3">
-        <div class="container">
-            <header>
-                <h2>Certifications</h2>
-            </header>
-            <div class="row aln-center">
-                <div class="col-6 col-12-medium">
-                    <section class="box style1">
-                        <img src="./images/gcp-pde.png" alt="Google Cloud Certified Associate Cloud Engineer Badge"
-                            style="width: 100px; height: 100px;">
-                        <h3>Google Cloud Certified Professional Data Engineer</h3>
-                    </section>
-                </div>
-                <div class="col-6 col-12-medium">
-                    <section class="box style1">
-                        <img src="./images/gcp.webp" alt="Google Cloud Certified Associate Cloud Engineer Badge"
-                            style="width: 100px; height: 100px;">
-                        <h3>Google Cloud Certified Associate Cloud Engineer</h3>
-                    </section>
-                </div>
-                <div class="col-6 col-12-medium">
-                    <section class="box style1">
-                        <img src="./images/databricks.png" alt="Databricks Certified Data Engineer Associate Badge"
-                            style="width: 100px; height: 100px;">
-                        <h3>Databricks Certified Data Engineer Associate</h3>
-                    </section>
-                </div>
-                <div class="col-6 col-12-medium">
-                    <section class="box style1">
-                        <img src="./images/azure.png" alt="Microsoft Certified: Azure Fundamentals [AZ-900] Badge"
-                            style="width: 100px; height: 100px;">
-                        <h3>Microsoft Certified: Azure Fundamentals [AZ-900]</h3>
-                    </section>
-                </div>
-                <div class="col-6 col-12-medium">
-                    <section class="box style1">
-                        <img src="./images/oracle.png" alt="Oracle Cloud Infrastructure Foundation Associate Badge"
-                            style="width: 100px; height: 100px;">
-                        <h3>Oracle Cloud Infrastructure Foundation Associate</h3>
-                    </section>
-                </div>
-            </div>
+        <div class="lg:px-6">
+          <div class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">-53% Compute</div>
+          <div class="text-xs sm:text-sm text-slate-400 mt-1">BigQuery SQL Optimization</div>
         </div>
-    </article>
-
-
-    <!-- Education -->
-    <article id="education" class="wrapper style2">
-        <div class="container">
-            <header>
-                <h2>Education</h2>
-            </header>
-            <div class="row aln-center">
-                <div class="col-12">
-                    <section class="box style1">
-                        <h3><i class="fas fa-graduation-cap" style="color: #2a2a2a; margin-right: 10px;"></i> B.Tech,
-                            Mining Engineering</h3>
-                        <h4>Birsa Institute of Technology, Sindri</h4>
-                        <span>Aug 2018 – June 2022 | Dhanbad, India</span>
-                        <p>CGPA: 8.95</p>
-                    </section>
-                </div>
-            </div>
+        <div class="lg:pl-6">
+          <div class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">4.5+ Years</div>
+          <div class="text-xs sm:text-sm text-slate-400 mt-1">Data &amp; GenAI Experience</div>
         </div>
-    </article>
+      </div>
+    </section>
 
-    <!-- Achievements -->
+    <!-- ==================== EXPERIENCE SECTION (PROGRESSIVE DISCLOSURE) ==================== -->
+    <section id="experience" class="scroll-mt-20 py-20 sm:py-24 border-t border-slate-800/70 reveal">
+      <div class="mb-12">
+        <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Career History</p>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1.5">Work Experience</h2>
+      </div>
 
-    <article id="achievements" class="wrapper style3">
-        <div class="container">
-            <header>
-                <h2>Achievements</h2>
-            </header>
-            <div class="row">
-                <div class="col-12">
-                    <section class="box style1">
-                        <ul style="text-align: left; padding-left: 20px;">
-                            <li style="margin-bottom: 10px;">Quick Of The Block recognition from Tredence</li>
-                            <li style="margin-bottom: 10px;">Pat on the back recognition from Tredence</li>
-                            <li style="margin-bottom: 10px;">Secured 6/110 in Hackathon organised by Code Warrior</li>
-                        </ul>
-                    </section>
-                </div>
+      <!-- Clean Vertical Timeline -->
+      <div class="relative border-l border-slate-800 ml-2 sm:ml-3 space-y-12 pl-6 sm:pl-10">
+
+        <!-- Role 1: MiQ -->
+        <article class="relative">
+          <span class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-3.5 h-3.5 rounded-full bg-sky-400 ring-4 ring-[#0B0F17]"></span>
+
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 mb-4">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white">
+                Senior Analyst <span class="text-slate-400 font-normal">&middot;</span> <span class="text-sky-400">MiQ</span>
+              </h3>
+              <p class="text-sm text-slate-400">Bengaluru, India</p>
             </div>
-        </div>
-    </article>
+            <span class="font-mono text-xs text-slate-400">Nov 2024 &ndash; Present</span>
+          </div>
 
-    <!-- Activities -->
-    <article id="activities" class="wrapper style2">
-        <div class="container">
-            <header>
-                <h2>Activities</h2>
-            </header>
-            <div class="row aln-center">
-                <div class="col-12">
-                    <section class="box style1">
-                        <ul style="text-align: left; padding-left: 20px;">
-                            <li style="margin-bottom: 10px;">Student Coordinator, Training and Placement Cell, BIT
-                                Sindri</li>
-                            <li style="margin-bottom: 10px;">Technical Head, SME-BIT Sindri Students' Chapter</li>
-                        </ul>
-                    </section>
-                </div>
+          <!-- Top 3 High-Impact Highlights -->
+          <ul class="space-y-3 text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+            <li class="flex items-start gap-3">
+              <span class="text-sky-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
+              <span>
+                <strong class="text-white">Campaign Report Snapshot Automation:</strong> Built end-to-end DSP ingestion &rarr; report generation &rarr; LangChain AI commentary pipeline, cutting delivery SLA from <strong class="text-sky-300 font-semibold">5 days to ~30 minutes</strong> (60+ reports/month across YouTube, Display, CTV, Programmatic Video for 25+ users).
+              </span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-sky-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
+              <span>
+                <strong class="text-white">Weather-Synced Campaign Delivery:</strong> Engineered live weather triggers across <strong class="text-sky-300 font-semibold">250+ cities</strong> to control ad spend and reduce wastage, paired with a city-level dashboard and automated trading alerts.
+              </span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-sky-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
+              <span>
+                <strong class="text-white">India Audience Planner:</strong> Built a sales estimation tool combining census, internet-penetration, and survey data across <strong class="text-sky-300 font-semibold">36 States/UTs and 85 metro/Tier II&ndash;III cities</strong>.
+              </span>
+            </li>
+          </ul>
+
+          <!-- Expandable Details (3 more) -->
+          <ul id="miq-more" class="hidden space-y-3 text-sm sm:text-[15px] text-slate-300 leading-relaxed mt-3">
+            <li class="flex items-start gap-3">
+              <span class="text-sky-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
+              <span>
+                Mentored <strong class="text-white">5 analysts &amp; interns</strong> and led new-joiner onboarding walkthroughs.
+              </span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-sky-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
+              <span>
+                Built <strong class="text-white">LangChain LLM agents</strong>, API workflows, and <strong class="text-white">Google Apps Script</strong> automations for recurring internal tasks.
+              </span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-sky-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
+              <span>
+                Delivered pre- and post-campaign insights for India advertisers via <strong class="text-white">Looker Studio</strong> KPI dashboards.
+              </span>
+            </li>
+          </ul>
+
+          <!-- Toggle Button -->
+          <button type="button" onclick="toggleExpDetails('miq-more', this, '3 more')"
+                  class="mt-3.5 inline-flex items-center gap-1.5 text-xs font-mono text-sky-400 hover:text-sky-300 transition-colors">
+            <span>Show more details (3 more)</span>
+            <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+          </button>
+
+          <!-- Concise Single-Line Tech Stack -->
+          <p class="mt-4 font-mono text-xs text-slate-400">
+            PySpark &middot; Databricks &middot; Python &middot; SQL &middot; LangChain &middot; AWS S3 &middot; Looker Studio &middot; Apps Script
+          </p>
+        </article>
+
+        <!-- Role 2: Tredence Inc. -->
+        <article class="relative">
+          <span class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-3.5 h-3.5 rounded-full bg-indigo-400 ring-4 ring-[#0B0F17]"></span>
+
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 mb-4">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white">
+                Consultant (Data Analytics) <span class="text-slate-400 font-normal">&middot;</span> <span class="text-indigo-400">Tredence Inc.</span>
+              </h3>
+              <p class="text-sm text-slate-400">Bengaluru, India</p>
             </div>
-        </div>
-    </article>
+            <span class="font-mono text-xs text-slate-400">Jul 2022 &ndash; Nov 2024</span>
+          </div>
 
-    <!-- Contact -->
-    <article id="contact" class="wrapper style3">
-        <div class="container">
-            <header>
-                <h2>Contact</h2>
-            </header>
-            <div class="row">
-                <div class="col-4 col-12-medium">
-                    <section class="box style1">
-                        <h3><i class="fas fa-envelope"></i> Email</h3>
-                        <p><a href="mailto:work.anubhaw@gmail.com">work.anubhaw@gmail.com</a></p>
-                    </section>
-                </div>
-                <div class="col-4 col-12-medium">
-                    <section class="box style1">
-                        <h3><i class="fab fa-linkedin"></i> LinkedIn</h3>
-                        <p><a href="https://www.linkedin.com/in/anubhaw19"> linkedin.com/in/anubhaw19</a></p>
-                    </section>
-                </div>
-                <div class="col-4 col-12-medium">
-                    <section class="box style1">
-                        <h3><i class="fab fa-github"></i> GitHub</h3>
-                        <p><a href="https://github.com/anubhaw19">github.com/anubhaw19</a></p>
-                    </section>
-                </div>
+          <!-- Top 3 High-Impact Highlights -->
+          <ul class="space-y-3 text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+            <li class="flex items-start gap-3">
+              <span class="text-indigo-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
+              <span>
+                <strong class="text-white">BigQuery SQL Optimization:</strong> Reduced data processed from <strong class="text-indigo-300 font-semibold">1.5 TB to 700 GB (~53% lower compute)</strong> across enterprise retail workloads.
+              </span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-indigo-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
+              <span>
+                <strong class="text-white">Instant Credit Rollout Insights:</strong> Drove analytics that converted <strong class="text-indigo-300 font-semibold">30% of returns into exchanges</strong>, lifting revenue by <strong class="text-indigo-300 font-semibold">11%</strong>.
+              </span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-indigo-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
+              <span>
+                <strong class="text-white">Enterprise Associate Reporting (ITA):</strong> Built and optimized performance reports for <strong class="text-indigo-300 font-semibold">30,000+ active associates across 2,500+ retail stores</strong>.
+              </span>
+            </li>
+          </ul>
+
+          <!-- Expandable Details (2 more) -->
+          <ul id="tredence-more" class="hidden space-y-3 text-sm sm:text-[15px] text-slate-300 leading-relaxed mt-3">
+            <li class="flex items-start gap-3">
+              <span class="text-indigo-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
+              <span>
+                Managed <strong class="text-white">Apache Airflow DAGs</strong> for demand forecasting and built prediction dashboards.
+              </span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-indigo-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
+              <span>
+                Built Python utilities to automate SQL generation and ER-diagram creation in <strong class="text-white">Atom.Ai</strong>.
+              </span>
+            </li>
+          </ul>
+
+          <!-- Toggle Button -->
+          <button type="button" onclick="toggleExpDetails('tredence-more', this, '2 more')"
+                  class="mt-3.5 inline-flex items-center gap-1.5 text-xs font-mono text-indigo-400 hover:text-indigo-300 transition-colors">
+            <span>Show more details (2 more)</span>
+            <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+          </button>
+
+          <!-- Concise Single-Line Tech Stack -->
+          <p class="mt-4 font-mono text-xs text-slate-400">
+            BigQuery &middot; Tableau &middot; Python &middot; Airflow &middot; Metric Insights &middot; Excel
+          </p>
+        </article>
+
+        <!-- Compact Single-Line Mention: HnCC BIT Sindri -->
+        <div class="relative pt-1">
+          <span class="absolute -left-[29px] sm:-left-[45px] top-2.5 w-2.5 h-2.5 rounded-full bg-slate-600 ring-4 ring-[#0B0F17]"></span>
+          <p class="text-xs sm:text-sm text-slate-400">
+            <span class="text-slate-300 font-medium">Earlier:</span> Mobile App Developer at <span class="text-slate-200">Hackathon &amp; Coding Club (HnCC), BIT Sindri</span> &mdash; Built Android apps &amp; mentored student developers (2019&ndash;2022).
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== CLEAN 2-COLUMN PROJECTS GRID ==================== -->
+    <section id="projects" class="scroll-mt-20 py-20 sm:py-24 border-t border-slate-800/70 reveal">
+      <div class="mb-12">
+        <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Selected Work</p>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1.5">Featured Projects</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <!-- Project 1: YouTube RAG Q&A Chatbot -->
+        <article class="surface-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-4">
+              <h3 class="font-display font-bold text-lg sm:text-xl text-white">YouTube RAG Q&amp;A Chatbot</h3>
+              <a href="https://github.com/anubhaw19" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-sky-400 transition-colors shrink-0">
+                <span>GitHub</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
             </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Interactive Streamlit GenAI app enabling real-time Q&amp;A over long-form YouTube videos. Combines automated transcript extraction, semantic text chunking, Gemini embeddings, and FAISS vector search.
+            </p>
+            <p class="text-xs font-medium text-sky-300">
+              Outcome: Low-latency conversational retrieval with intelligent transcript &amp; index caching.
+            </p>
+          </div>
+          <div class="pt-6 mt-6 border-t border-slate-800/80 flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Python</span>
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Streamlit</span>
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">FAISS</span>
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Gemini</span>
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">RAG</span>
+          </div>
+        </article>
+
+        <!-- Project 2: Customer Behavior & Churn Prediction -->
+        <article class="surface-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-4">
+              <h3 class="font-display font-bold text-lg sm:text-xl text-white">Customer Behavior &amp; Churn Prediction</h3>
+              <a href="https://github.com/Anubhaw19/Projects/tree/main/Analyzing%20Customer%20Behavior%20and%20Churn%20Prediction%20in%20Retail" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-sky-400 transition-colors shrink-0">
+                <span>GitHub</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Analyzed multi-brand purchasing patterns across 15 top fashion retail brands to model customer churn risk and evaluate promotional responsiveness across cohorts.
+            </p>
+            <p class="text-xs font-medium text-sky-300">
+              Outcome: Actionable retention drivers to optimize targeted promotional campaigns.
+            </p>
+          </div>
+          <div class="pt-6 mt-6 border-t border-slate-800/80 flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Python</span>
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">scikit-learn</span>
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">ML</span>
+          </div>
+        </article>
+
+        <!-- Project 3: Jharia Coalfields Change Detection -->
+        <article class="surface-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-4">
+              <h3 class="font-display font-bold text-lg sm:text-xl text-white">Jharia Coalfields Change Detection</h3>
+              <a href="https://medium.com/@anubhaw19/analysis-of-change-detection-of-jharia-coalfields-using-google-earth-engine-e207b02dce61" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-sky-400 transition-colors shrink-0">
+                <span>Medium</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              20-year satellite geospatial analysis (2000&ndash;2020) using Google Earth Engine to measure long-term environmental shifts across the Jharia coalfield region.
+            </p>
+            <p class="text-xs font-medium text-sky-300">
+              Outcome: Quantified +11.51% built-up area, -5.50% vegetation, and -28.57% surface water bodies.
+            </p>
+          </div>
+          <div class="pt-6 mt-6 border-t border-slate-800/80 flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Google Earth Engine</span>
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Remote Sensing</span>
+          </div>
+        </article>
+
+        <!-- Project 4: 3C Coding Contests Calendar App -->
+        <article class="surface-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-4">
+              <h3 class="font-display font-bold text-lg sm:text-xl text-white">3C Coding Contests Calendar App</h3>
+              <a href="https://github.com/hnccbits/3C-Coding-Contests-Calendar-App" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-sky-400 transition-colors shrink-0">
+                <span>GitHub</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Native Android app tracking live and upcoming competitive programming contests across 8 platforms (LeetCode, Codeforces, CodeChef, AtCoder) in one unified feed.
+            </p>
+            <p class="text-xs font-medium text-sky-300">
+              Outcome: One-tap Google Calendar reminders and automated contest alerts for student coders.
+            </p>
+          </div>
+          <div class="pt-6 mt-6 border-t border-slate-800/80 flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Java</span>
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">REST API</span>
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Firebase</span>
+            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Android</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== STREAMLINED SKILLS, CERTIFICATIONS & RECOGNITION ==================== -->
+    <section id="skills-certs" class="scroll-mt-20 py-20 sm:py-24 border-t border-slate-800/70 reveal">
+      <div class="mb-12">
+        <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Capabilities &amp; Credentials</p>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1.5">Skills, Certifications &amp; Recognition</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+        <!-- Left Column: Core Stack (6 cols) -->
+        <div class="lg:col-span-6 space-y-6">
+          <h3 class="font-display font-bold text-lg text-white border-b border-slate-800 pb-3">Core Stack</h3>
+
+          <div class="space-y-5">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-wider text-slate-400 mb-2">Languages</div>
+              <p class="text-sm text-slate-200 leading-relaxed">
+                Python &middot; PySpark &middot; SQL &middot; Google Apps Script &middot; HTML/CSS
+              </p>
+            </div>
+
+            <div>
+              <div class="font-mono text-xs uppercase tracking-wider text-slate-400 mb-2">Data &amp; Cloud</div>
+              <p class="text-sm text-slate-200 leading-relaxed">
+                Databricks (Unity Catalog) &middot; Google BigQuery &middot; AWS S3 &middot; GCS &middot; Apache Airflow &middot; GCP &middot; AWS &middot; Docker &middot; Git
+              </p>
+            </div>
+
+            <div>
+              <div class="font-mono text-xs uppercase tracking-wider text-slate-400 mb-2">GenAI &amp; ML</div>
+              <p class="text-sm text-slate-200 leading-relaxed">
+                LangChain &middot; LLM Agents &middot; RAG &middot; FAISS &middot; Gemini &middot; Machine Learning &middot; NLP
+              </p>
+            </div>
+
+            <div>
+              <div class="font-mono text-xs uppercase tracking-wider text-slate-400 mb-2">BI &amp; Reporting</div>
+              <p class="text-sm text-slate-200 leading-relaxed">
+                Tableau &middot; Looker Studio &middot; Power BI &middot; Advanced Excel &middot; Google Sheets &middot; Executive PowerPoint
+              </p>
+            </div>
+          </div>
         </div>
-    </article>
 
+        <!-- Right Column: Certifications & Recognition (6 cols) -->
+        <div class="lg:col-span-6 space-y-8">
+          <!-- Certifications Checklist -->
+          <div class="space-y-4">
+            <h3 class="font-display font-bold text-lg text-white border-b border-slate-800 pb-3">Certifications</h3>
+            <ul class="space-y-3 text-sm text-slate-200">
+              <li class="flex items-start gap-3">
+                <i class="fa-solid fa-circle-check text-sky-400 mt-1 text-xs shrink-0"></i>
+                <span>Google Cloud Certified Professional Data Engineer</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i class="fa-solid fa-circle-check text-sky-400 mt-1 text-xs shrink-0"></i>
+                <span>Google Cloud Certified Associate Cloud Engineer</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i class="fa-solid fa-circle-check text-sky-400 mt-1 text-xs shrink-0"></i>
+                <span>Databricks Certified Data Engineer Associate</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i class="fa-solid fa-circle-check text-sky-400 mt-1 text-xs shrink-0"></i>
+                <span>Microsoft Certified: Azure Fundamentals (AZ-900)</span>
+              </li>
+            </ul>
+          </div>
 
-    <!-- Scripts -->
-    <script src="assets/js/jquery.min.js"></script>
-    <script src="assets/js/jquery.scrollex.min.js"></script>
-    <script src="assets/js/jquery.scrolly.min.js"></script>
-    <script src="assets/js/browser.min.js"></script>
-    <script src="assets/js/breakpoints.min.js"></script>
-    <script src="assets/js/util.js"></script>
-    <script src="assets/js/main.js"></script>
+          <!-- Compact Honors & Education Summary -->
+          <div class="space-y-4 pt-2 border-t border-slate-800/80">
+            <div class="text-sm text-slate-300 leading-relaxed">
+              <span class="font-semibold text-white">Awards:</span> MiQ Impact Award (Q4 2025, Q3 2026); &ldquo;Quick of the Block&rdquo; &amp; &ldquo;Pat on the Back&rdquo; (Tredence); 6/110 in Code Warrior Hackathon.
+            </div>
+            <div class="text-sm text-slate-300 leading-relaxed">
+              <span class="font-semibold text-white">Education:</span> B.Tech, Mining Engineering &mdash; BIT Sindri (CGPA: 8.95, 2018&ndash;2022).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MINIMALIST CONTACT STRIP & FOOTER ==================== -->
+    <section id="contact" class="scroll-mt-20 pt-10 pb-20 sm:pb-28 reveal">
+      <div class="surface-card rounded-2xl p-8 sm:p-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-1.5">
+            <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Contact</p>
+            <h2 class="font-display font-bold text-2xl text-white">Let&rsquo;s build something impactful.</h2>
+            <p class="text-sm text-slate-400">Reach out directly via email, phone, or social profiles.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="copyEmail()"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 hover:bg-sky-400 transition-colors">
+              <i class="fa-regular fa-copy"></i>
+              <span id="emailBtnText">work.anubhaw@gmail.com</span>
+            </button>
+
+            <a href="tel:+919304165899"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-canvas text-slate-200 border border-slate-800 hover:border-slate-700 transition-colors">
+              <i class="fa-solid fa-phone text-slate-400 text-xs"></i>
+              <span>+91-9304165899</span>
+            </a>
+
+            <a href="https://linkedin.com/in/anubhaw19" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-canvas text-slate-200 border border-slate-800 hover:border-slate-700 transition-colors">
+              <i class="fa-brands fa-linkedin text-sky-400"></i>
+              <span>LinkedIn</span>
+            </a>
+
+            <a href="https://github.com/anubhaw19" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-canvas text-slate-200 border border-slate-800 hover:border-slate-700 transition-colors">
+              <i class="fa-brands fa-github"></i>
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <footer class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-slate-500">
+        <span>&copy; 2026 Anubhaw Kumar Sharma</span>
+        <span>Bengaluru, India</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- One-Click Copy Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-surface border border-sky-500/40 shadow-lg text-xs sm:text-sm text-slate-100">
+      <i class="fa-solid fa-circle-check text-sky-400"></i>
+      <span>Copied <strong class="font-mono text-sky-300">work.anubhaw@gmail.com</strong></span>
+    </div>
+  </div>
+
+  <!-- Minimal Self-Contained JS -->
+  <script>
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileMenuIcon = document.getElementById('mobileMenuIcon');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      mobileMenuIcon.className = isHidden ? 'fa-solid fa-bars text-base' : 'fa-solid fa-xmark text-base';
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileMenuIcon.className = 'fa-solid fa-bars text-base';
+      });
+    });
+
+    // Progressive Disclosure Toggle for Experience Bullets
+    function toggleExpDetails(listId, btn, countLabel) {
+      const list = document.getElementById(listId);
+      const labelSpan = btn.querySelector('span');
+      const icon = btn.querySelector('i');
+      const isHidden = list.classList.toggle('hidden');
+
+      if (isHidden) {
+        labelSpan.textContent = `Show more details (${countLabel})`;
+        icon.style.transform = 'rotate(0deg)';
+      } else {
+        labelSpan.textContent = 'Show less';
+        icon.style.transform = 'rotate(180deg)';
+      }
+    }
+
+    // One-Click Copy Email (iFrame-safe)
+    function copyEmail() {
+      const email = 'work.anubhaw@gmail.com';
+      const tempInput = document.createElement('input');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast();
+      } catch (err) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(email).then(showToast);
+        }
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function showToast() {
+      const toast = document.getElementById('toast');
+      const btnText = document.getElementById('emailBtnText');
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      if (btnText) btnText.textContent = 'Copied!';
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        if (btnText) btnText.textContent = 'work.anubhaw@gmail.com';
+      }, 2500);
+    }
+
+    // Gentle Scroll Reveal
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // Reading Progress Bar & Active Section Link Highlighting
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const progressBar = document.getElementById('readingProgress');
+
+    window.addEventListener('scroll', () => {
+      // Progress Bar
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+
+      // Active Nav Highlight
+      let current = '';
+      sections.forEach(section => {
+        if (scrollTop >= section.offsetTop - 140) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${current}`) {
+          link.classList.add('active');
+        }
+      });
+    });
+  </script>
 </body>
-
 </html>
