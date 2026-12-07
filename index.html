@@ -27,690 +27,949 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            canvas: '#0B0F17',
-            surface: '#111827',
+            obsidian: '#070B14',
+            surface: '#0D1322',
+            card: '#111827',
+            accent: {
+              indigo: '#6366F1',
+              cyan: '#06B6D4',
+              emerald: '#10B981',
+            }
           }
         }
       }
-    };
+    }
   </script>
 
   <style>
+    body {
+      background-color: #070B14;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Subtle engineering grid background */
+    .bg-grid-pattern {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+
+    /* Glassmorphic bento surface */
+    .bento-card {
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.78) 0%, rgba(13, 19, 34, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .bento-card:hover {
+      border-color: rgba(99, 102, 241, 0.35);
+      box-shadow: 0 12px 32px -12px rgba(6, 182, 212, 0.14);
+    }
+
+    /* Custom scrollbar */
     ::-webkit-scrollbar {
-      width: 7px;
+      width: 8px;
+      height: 8px;
     }
     ::-webkit-scrollbar-track {
-      background: #0B0F17;
+      background: #070B14;
     }
     ::-webkit-scrollbar-thumb {
-      background: #1e293b;
+      background: #1E293B;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #334155;
     }
 
-    body {
-      background-color: #0B0F17;
-      color: #f8fafc;
-      overflow-x: hidden;
+    /* Filter pill active state */
+    .filter-pill.active {
+      background: linear-gradient(135deg, #4F46E5 0%, #0891B2 100%);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 4px 16px -4px rgba(79, 70, 229, 0.5);
     }
 
-    .surface-card {
-      background-color: #111827;
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      transition: border-color 0.25s ease, transform 0.25s ease;
-    }
-
-    .surface-card:hover {
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-
-    /* Gentle Scroll Reveal */
-    .reveal {
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .reveal.active {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Active Navigation State */
-    .nav-link.active {
-      color: #38bdf8;
+    /* Terminal tab active state */
+    .term-tab.active {
+      background-color: rgba(99, 102, 241, 0.16);
+      color: #A5B4FC;
+      border-bottom: 2px solid #6366F1;
     }
   </style>
 </head>
-<body class="bg-canvas text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+<body class="bg-grid-pattern antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
 
-  <!-- Minimal Sticky Top Navigation + Reading Progress Bar -->
-  <header class="sticky top-0 z-50 bg-[#0B0F17]/90 backdrop-blur-md border-b border-slate-800/70">
-    <!-- Thin Reading Progress Bar -->
-    <div class="w-full h-[2px] bg-transparent">
-      <div id="readingProgress" class="h-full bg-gradient-to-r from-sky-400 to-indigo-400 w-0 transition-all duration-150"></div>
-    </div>
+  <!-- Ambient Top Glow -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[520px] overflow-hidden">
+    <div class="absolute -top-40 left-1/4 h-[420px] w-[420px] rounded-full bg-indigo-600/15 blur-[120px]"></div>
+    <div class="absolute -top-24 right-1/4 h-[380px] w-[380px] rounded-full bg-cyan-500/12 blur-[120px]"></div>
+  </div>
 
-    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-      <!-- Left Monogram Wordmark -->
-      <a href="#top" class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white hover:text-sky-400 transition-colors">
-        Anubhaw<span class="text-sky-400">.</span>
+  <!-- Toast Notification (replaces alert()) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-slate-900/95 px-4 py-3 text-sm font-medium text-emerald-300 shadow-2xl backdrop-blur-md transition-all duration-300 translate-y-20 opacity-0 pointer-events-none">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-message">Copied to clipboard!</span>
+  </div>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#070B14]/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Monogram & Name -->
+      <a href="#top" class="group flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 font-display text-sm font-extrabold text-white shadow-lg shadow-indigo-500/25 transition-transform group-hover:scale-105">
+          AKS
+        </div>
+        <div class="hidden sm:block">
+          <span class="font-display text-sm font-bold tracking-tight text-white">Anubhaw Kumar Sharma</span>
+          <span class="block font-mono text-[11px] text-slate-400">Analytics Eng &amp; GenAI</span>
+        </div>
       </a>
 
-      <!-- Center Clean Navigation Links (Desktop) -->
-      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
-        <a href="#experience" class="nav-link hover:text-slate-100 transition-colors">Experience</a>
-        <a href="#projects" class="nav-link hover:text-slate-100 transition-colors">Projects</a>
-        <a href="#skills-certs" class="nav-link hover:text-slate-100 transition-colors">Skills &amp; Certs</a>
-        <a href="#contact" class="nav-link hover:text-slate-100 transition-colors">Contact</a>
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2 py-1 text-xs font-medium text-slate-300">
+        <a href="#experience" class="rounded-full px-3.5 py-1.5 transition hover:bg-white/10 hover:text-white">Experience</a>
+        <a href="#projects" class="rounded-full px-3.5 py-1.5 transition hover:bg-white/10 hover:text-white">Projects</a>
+        <a href="#skills-certs" class="rounded-full px-3.5 py-1.5 transition hover:bg-white/10 hover:text-white">Skills &amp; Certs</a>
+        <a href="#contact" class="rounded-full px-3.5 py-1.5 transition hover:bg-white/10 hover:text-white">Contact</a>
       </nav>
 
-      <!-- Right Single Resume CTA -->
-      <div class="hidden md:flex items-center">
-        <a href="https://drive.google.com/file/d/1IBuec7KoFt9T7mhti7bhIHkacm6sPEZT/view" target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 hover:bg-sky-400 transition-colors">
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2.5">
+        <a href="https://drive.google.com/file/d/1IBuec7KoFt9T7mhti7bhIHkacm6sPEZT/view" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:from-indigo-500 hover:to-cyan-500">
+          <i class="fa-solid fa-file-arrow-down text-[11px]"></i>
           <span>Resume</span>
-          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
         </a>
+        <button id="mobile-menu-btn" aria-label="Toggle Menu" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white md:hidden">
+          <i class="fa-solid fa-bars"></i>
+        </button>
       </div>
-
-      <!-- Mobile Menu Toggle -->
-      <button id="mobileMenuBtn" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/60 transition-colors">
-        <i id="mobileMenuIcon" class="fa-solid fa-bars text-base"></i>
-      </button>
     </div>
 
-    <!-- Mobile Navigation Drawer -->
-    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-800/80 bg-[#0B0F17] px-5 pt-3 pb-5 space-y-1.5">
-      <a href="#experience" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/60 hover:text-white">Experience</a>
-      <a href="#projects" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/60 hover:text-white">Projects</a>
-      <a href="#skills-certs" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/60 hover:text-white">Skills &amp; Certs</a>
-      <a href="#contact" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/60 hover:text-white">Contact</a>
-      <div class="pt-2">
-        <a href="https://drive.google.com/file/d/1IBuec7KoFt9T7mhti7bhIHkacm6sPEZT/view" target="_blank" rel="noopener noreferrer"
-           class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950">
-          <span>View Resume</span>
-          <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-        </a>
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden border-t border-white/10 bg-[#0A0F1C] px-4 py-3 md:hidden">
+      <div class="flex flex-col space-y-1.5 text-sm font-medium text-slate-300">
+        <a href="#experience" class="mobile-nav-link rounded-lg px-3 py-2 hover:bg-white/5 hover:text-white">Experience</a>
+        <a href="#projects" class="mobile-nav-link rounded-lg px-3 py-2 hover:bg-white/5 hover:text-white">Projects</a>
+        <a href="#skills-certs" class="mobile-nav-link rounded-lg px-3 py-2 hover:bg-white/5 hover:text-white">Skills &amp; Certs</a>
+        <a href="#contact" class="mobile-nav-link rounded-lg px-3 py-2 hover:bg-white/5 hover:text-white">Contact</a>
       </div>
     </div>
   </header>
 
-  <!-- Main Content Container (Readable max-w-5xl) -->
-  <main id="top" class="max-w-5xl mx-auto px-5 sm:px-8">
+  <main id="top" class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
 
-    <!-- ==================== FOCUSED HERO SECTION ==================== -->
-    <section class="pt-16 pb-20 sm:pt-24 sm:pb-28">
-      <div class="max-w-3xl space-y-6">
-        <!-- Role Pill -->
-        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface border border-slate-800 text-xs font-mono text-sky-400">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span>Senior Analyst &middot; Analytics Engineering &amp; GenAI Automation</span>
+    <!-- HERO SECTION -->
+    <section class="pt-12 pb-16 md:pt-20 md:pb-20">
+      <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+
+        <!-- Left Column: Intro & CTAs -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-medium text-indigo-300">
+            <span class="relative flex h-2 w-2">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+            </span>
+            <span>Senior Analyst &nbsp;|&nbsp; Analytics Engineering &amp; GenAI Automation</span>
+          </div>
+
+          <h1 class="font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.4rem] lg:leading-[1.12]">
+            Anubhaw Kumar
+            <span class="bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">Sharma</span>
+          </h1>
+
+          <p class="max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            Data professional with <span class="font-semibold text-white">4.5+ years</span> across ad-tech and fashion retail, building scalable analytics pipelines, dashboards, and LLM-powered automation on <span class="font-mono text-sm text-cyan-300">Databricks</span>, <span class="font-mono text-sm text-cyan-300">BigQuery</span>, and <span class="font-mono text-sm text-cyan-300">AWS</span>.
+          </p>
+
+          <!-- Primary & Social CTAs -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#experience" class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg transition hover:bg-slate-200">
+              <span>Explore Impact</span>
+              <i class="fa-solid fa-arrow-down text-xs"></i>
+            </a>
+            <a href="https://drive.google.com/file/d/1IBuec7KoFt9T7mhti7bhIHkacm6sPEZT/view" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white transition hover:border-indigo-400/50 hover:bg-white/[0.08]">
+              <i class="fa-regular fa-file-lines text-indigo-400"></i>
+              <span>View Resume</span>
+            </a>
+            <div class="flex items-center gap-2 pl-1">
+              <a href="https://linkedin.com/in/anubhaw19" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-300 transition hover:border-cyan-400/50 hover:text-cyan-300">
+                <i class="fa-brands fa-linkedin-in text-base"></i>
+              </a>
+              <a href="https://github.com/anubhaw19" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-300 transition hover:border-indigo-400/50 hover:text-indigo-300">
+                <i class="fa-brands fa-github text-base"></i>
+              </a>
+              <button onclick="copyText('work.anubhaw@gmail.com', 'Email copied: work.anubhaw@gmail.com')" aria-label="Copy Email" class="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-300 transition hover:border-emerald-400/50 hover:text-emerald-300" title="Copy Email">
+                <i class="fa-regular fa-envelope text-base"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <!-- Bold Headline -->
-        <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[3.5rem] tracking-tight text-white leading-[1.1]">
-          Anubhaw Kumar Sharma
-        </h1>
+        <!-- Right Column: Interactive Hero Terminal Widget -->
+        <div class="lg:col-span-5">
+          <div class="bento-card overflow-hidden rounded-2xl shadow-2xl">
+            <!-- Terminal Header -->
+            <div class="flex items-center justify-between border-b border-white/10 bg-slate-950/70 px-4 py-2.5">
+              <div class="flex items-center gap-2">
+                <span class="h-3 w-3 rounded-full bg-rose-500/80"></span>
+                <span class="h-3 w-3 rounded-full bg-amber-400/80"></span>
+                <span class="h-3 w-3 rounded-full bg-emerald-500/80"></span>
+              </div>
+              <!-- File Tabs -->
+              <div class="flex items-center gap-1 font-mono text-xs">
+                <button id="tab-profile" onclick="switchHeroTab('profile')" class="term-tab active rounded-t-md px-2.5 py-1 transition">
+                  profile.json
+                </button>
+                <button id="tab-metrics" onclick="switchHeroTab('metrics')" class="term-tab rounded-t-md px-2.5 py-1 text-slate-400 transition hover:text-slate-200">
+                  impact_metrics.py
+                </button>
+              </div>
+              <!-- Copy Terminal Code -->
+              <button onclick="copyHeroTerminal()" class="rounded-lg border border-white/10 bg-white/5 px-2 py-1 font-mono text-[11px] text-slate-300 transition hover:bg-white/10 hover:text-white" title="Copy snippet">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+            </div>
 
-        <!-- Concise 2-Sentence Summary -->
-        <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
-          4.5+ years across ad-tech and fashion retail building scalable data pipelines, executive dashboards, and LLM-powered automation on <span class="text-white font-medium">Databricks</span>, <span class="text-white font-medium">BigQuery</span>, and <span class="text-white font-medium">AWS</span>. Focused on turning complex multi-source data into reliable, automated business decisions.
-        </p>
+            <!-- Terminal Body -->
+            <div class="p-4 sm:p-5 font-mono text-xs leading-relaxed sm:text-[13px]">
+              <!-- Tab 1: profile.json -->
+              <pre id="code-profile" class="overflow-x-auto text-slate-300"><code>{
+  <span class="text-cyan-400">"name"</span>: <span class="text-emerald-300">"Anubhaw Kumar Sharma"</span>,
+  <span class="text-cyan-400">"role"</span>: <span class="text-emerald-300">"Senior Analyst"</span>,
+  <span class="text-cyan-400">"domain"</span>: [<span class="text-amber-300">"Ad-Tech"</span>, <span class="text-amber-300">"Fashion Retail"</span>],
+  <span class="text-cyan-400">"location"</span>: <span class="text-emerald-300">"Bengaluru, India"</span>,
+  <span class="text-cyan-400">"core_stack"</span>: [
+    <span class="text-indigo-300">"PySpark / Databricks"</span>,
+    <span class="text-indigo-300">"BigQuery / SQL"</span>,
+    <span class="text-indigo-300">"LangChain / GenAI Agents"</span>,
+    <span class="text-indigo-300">"AWS S3 / Airflow"</span>
+  ],
+  <span class="text-cyan-400">"certifications"</span>: <span class="text-purple-400">4</span>
+}</code></pre>
 
-        <!-- Primary CTA Buttons -->
-        <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a href="https://drive.google.com/file/d/1IBuec7KoFt9T7mhti7bhIHkacm6sPEZT/view" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950 hover:bg-sky-400 transition-colors">
-            <i class="fa-solid fa-file-lines"></i>
-            <span>View Resume</span>
-          </a>
-          <a href="#contact"
-             class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl text-sm font-semibold bg-surface text-slate-100 border border-slate-700/80 hover:border-sky-400/50 hover:text-sky-300 transition-colors">
-            <span>Get in Touch</span>
-          </a>
-          <div class="flex items-center gap-2 pl-1">
-            <a href="https://linkedin.com/in/anubhaw19" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
-               class="p-3 rounded-xl bg-surface border border-slate-800 text-slate-400 hover:text-sky-400 hover:border-slate-700 transition-colors">
-              <i class="fa-brands fa-linkedin-in text-sm"></i>
-            </a>
-            <a href="https://github.com/anubhaw19" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
-               class="p-3 rounded-xl bg-surface border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-colors">
-              <i class="fa-brands fa-github text-sm"></i>
-            </a>
+              <!-- Tab 2: impact_metrics.py -->
+              <pre id="code-metrics" class="hidden overflow-x-auto text-slate-300"><code><span class="text-slate-500"># Key Production Outcomes</span>
+<span class="text-indigo-400">IMPACT</span> = {
+    <span class="text-emerald-300">"report_sla"</span>: <span class="text-amber-300">"5 days -&gt; 30 mins"</span>,
+    <span class="text-emerald-300">"weather_sync"</span>: <span class="text-amber-300">"250+ Indian cities"</span>,
+    <span class="text-emerald-300">"bq_scan_cut"</span>: <span class="text-purple-400">-53.3</span>,  <span class="text-slate-500"># 1.5TB -&gt; 700GB</span>
+    <span class="text-emerald-300">"exchange_lift"</span>: <span class="text-purple-400">+11.0</span>, <span class="text-slate-500"># +30% conv.</span>
+    <span class="text-emerald-300">"store_scale"</span>: <span class="text-amber-300">"30k+ associates"</span>
+}</code></pre>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Clean Horizontal 4-Stat Summary Row Separated by Subtle Dividers -->
-      <div class="mt-14 pt-10 border-t border-slate-800/80 grid grid-cols-2 lg:grid-cols-4 gap-y-8 gap-x-6 lg:divide-x lg:divide-slate-800/80">
-        <div class="lg:pr-6">
-          <div class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">5d &rarr; 30m</div>
-          <div class="text-xs sm:text-sm text-slate-400 mt-1">Reporting SLA</div>
+      <!-- 4-Metric Impact Bento Strip -->
+      <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Metric 1 -->
+        <div class="bento-card rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="rounded-lg bg-indigo-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-indigo-300">GENAI AUTOMATION</span>
+            <i class="fa-solid fa-bolt text-indigo-400"></i>
+          </div>
+          <div class="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl">5 Days &rarr; 30m</div>
+          <p class="mt-1 text-xs leading-relaxed text-slate-400">Campaign Report Snapshot SLA across 60+ monthly multi-channel reports.</p>
         </div>
-        <div class="lg:px-6">
-          <div class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">250+ Cities</div>
-          <div class="text-xs sm:text-sm text-slate-400 mt-1">Weather-Synced Ad Delivery</div>
+
+        <!-- Metric 2 -->
+        <div class="bento-card rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="rounded-lg bg-cyan-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-cyan-300">GEO-TARGETING</span>
+            <i class="fa-solid fa-cloud-sun-rain text-cyan-400"></i>
+          </div>
+          <div class="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl">250+ Cities</div>
+          <p class="mt-1 text-xs leading-relaxed text-slate-400">Weather-synced campaign delivery with real-time triggers &amp; alerts.</p>
         </div>
-        <div class="lg:px-6">
-          <div class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">-53% Compute</div>
-          <div class="text-xs sm:text-sm text-slate-400 mt-1">BigQuery SQL Optimization</div>
+
+        <!-- Metric 3 -->
+        <div class="bento-card rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="rounded-lg bg-emerald-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-emerald-300">BIGQUERY SQL OPT</span>
+            <i class="fa-solid fa-gauge-high text-emerald-400"></i>
+          </div>
+          <div class="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl">-53% Compute</div>
+          <p class="mt-1 text-xs leading-relaxed text-slate-400">Reduced daily query scan volume from 1.5 TB down to 700 GB.</p>
         </div>
-        <div class="lg:pl-6">
-          <div class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">4.5+ Years</div>
-          <div class="text-xs sm:text-sm text-slate-400 mt-1">Data &amp; GenAI Experience</div>
+
+        <!-- Metric 4 -->
+        <div class="bento-card rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="rounded-lg bg-amber-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-amber-300">RETAIL ANALYTICS</span>
+            <i class="fa-solid fa-arrow-trend-up text-amber-400"></i>
+          </div>
+          <div class="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl">+11% Revenue</div>
+          <p class="mt-1 text-xs leading-relaxed text-slate-400">Instant credit rollout converting 30% of returns into exchanges.</p>
         </div>
       </div>
     </section>
 
-    <!-- ==================== EXPERIENCE SECTION (PROGRESSIVE DISCLOSURE) ==================== -->
-    <section id="experience" class="scroll-mt-20 py-20 sm:py-24 border-t border-slate-800/70 reveal">
-      <div class="mb-12">
-        <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Career History</p>
-        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1.5">Work Experience</h2>
+    <!-- EXPERIENCE SECTION -->
+    <section id="experience" class="scroll-mt-20 py-14 border-t border-white/10">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-400">Career Trajectory</span>
+          <h2 class="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">Work Experience</h2>
+        </div>
+
+        <!-- Experience Category Filter Pills -->
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter experience">
+          <button onclick="filterExperience('all', this)" class="filter-pill active rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/30">
+            All Roles
+          </button>
+          <button onclick="filterExperience('adtech', this)" class="filter-pill rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/30">
+            Ad-Tech &amp; GenAI
+          </button>
+          <button onclick="filterExperience('retail', this)" class="filter-pill rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/30">
+            Retail &amp; Data Eng
+          </button>
+          <button onclick="filterExperience('early', this)" class="filter-pill rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/30">
+            Early Career
+          </button>
+        </div>
       </div>
 
-      <!-- Clean Vertical Timeline -->
-      <div class="relative border-l border-slate-800 ml-2 sm:ml-3 space-y-12 pl-6 sm:pl-10">
+      <!-- Experience Cards Stack -->
+      <div class="mt-8 space-y-6">
 
         <!-- Role 1: MiQ -->
-        <article class="relative">
-          <span class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-3.5 h-3.5 rounded-full bg-sky-400 ring-4 ring-[#0B0F17]"></span>
-
-          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 mb-4">
+        <article data-exp-category="adtech" class="exp-card bento-card rounded-2xl p-6 sm:p-8">
+          <div class="flex flex-col justify-between gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center">
             <div>
-              <h3 class="font-display font-bold text-xl text-white">
-                Senior Analyst <span class="text-slate-400 font-normal">&middot;</span> <span class="text-sky-400">MiQ</span>
-              </h3>
-              <p class="text-sm text-slate-400">Bengaluru, India</p>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h3 class="font-display text-xl font-bold text-white">Senior Analyst</h3>
+                <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">Current</span>
+              </div>
+              <p class="mt-1 text-sm font-medium text-indigo-300">
+                MiQ <span class="text-slate-500">&bull;</span> <span class="text-slate-400">Bengaluru, India</span>
+              </p>
             </div>
-            <span class="font-mono text-xs text-slate-400">Nov 2024 &ndash; Present</span>
+            <div class="font-mono text-xs text-slate-400 sm:text-right">
+              <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-slate-300">
+                <i class="fa-regular fa-calendar text-indigo-400"></i>
+                Nov 2024 – Present
+              </span>
+            </div>
           </div>
 
-          <!-- Top 3 High-Impact Highlights -->
-          <ul class="space-y-3 text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+          <ul class="mt-5 space-y-3 text-sm leading-relaxed text-slate-300">
             <li class="flex items-start gap-3">
-              <span class="text-sky-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
-              <span>
-                <strong class="text-white">Campaign Report Snapshot Automation:</strong> Built end-to-end DSP ingestion &rarr; report generation &rarr; LangChain AI commentary pipeline, cutting delivery SLA from <strong class="text-sky-300 font-semibold">5 days to ~30 minutes</strong> (60+ reports/month across YouTube, Display, CTV, Programmatic Video for 25+ users).
-              </span>
+              <i class="fa-solid fa-caret-right mt-1 text-indigo-400"></i>
+              <span><strong class="text-white">Campaign Report Snapshot Automation:</strong> Automated end-to-end post-campaign reporting using Python, LangChain, and LLM agents, cutting turnaround time from <span class="rounded bg-indigo-500/15 px-1.5 py-0.5 font-mono text-xs text-indigo-300">5 days to ~30 mins</span> and scaling delivery to <span class="font-semibold text-white">60+ reports/month</span> across YouTube, Display, CTV, and Programmatic Video for 25+ users.</span>
             </li>
             <li class="flex items-start gap-3">
-              <span class="text-sky-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
-              <span>
-                <strong class="text-white">Weather-Synced Campaign Delivery:</strong> Engineered live weather triggers across <strong class="text-sky-300 font-semibold">250+ cities</strong> to control ad spend and reduce wastage, paired with a city-level dashboard and automated trading alerts.
-              </span>
+              <i class="fa-solid fa-caret-right mt-1 text-cyan-400"></i>
+              <span><strong class="text-white">Weather-Synced Campaign Delivery:</strong> Built automated workflows adjusting campaign delivery across <span class="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-xs text-cyan-300">250+ cities</span> using live weather triggers and automated email alerts.</span>
             </li>
             <li class="flex items-start gap-3">
-              <span class="text-sky-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
-              <span>
-                <strong class="text-white">India Audience Planner:</strong> Built a sales estimation tool combining census, internet-penetration, and survey data across <strong class="text-sky-300 font-semibold">36 States/UTs and 85 metro/Tier II&ndash;III cities</strong>.
-              </span>
-            </li>
-          </ul>
-
-          <!-- Expandable Details (3 more) -->
-          <ul id="miq-more" class="hidden space-y-3 text-sm sm:text-[15px] text-slate-300 leading-relaxed mt-3">
-            <li class="flex items-start gap-3">
-              <span class="text-sky-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
-              <span>
-                Mentored <strong class="text-white">5 analysts &amp; interns</strong> and led new-joiner onboarding walkthroughs.
-              </span>
+              <i class="fa-solid fa-caret-right mt-1 text-indigo-400"></i>
+              <span><strong class="text-white">India Audience Planner:</strong> Built an audience planning solution covering <span class="font-semibold text-white">36 States/UTs and 85 metro/Tier II/III cities</span>, integrating demographics, income tiers, and media consumption metrics.</span>
             </li>
             <li class="flex items-start gap-3">
-              <span class="text-sky-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
-              <span>
-                Built <strong class="text-white">LangChain LLM agents</strong>, API workflows, and <strong class="text-white">Google Apps Script</strong> automations for recurring internal tasks.
-              </span>
+              <i class="fa-solid fa-caret-right mt-1 text-cyan-400"></i>
+              <span><strong class="text-white">Team Leadership &amp; Delivery:</strong> Managed project execution and mentored <span class="font-semibold text-white">5 analysts and interns</span> across data pipelines, reporting automation, and dashboard delivery.</span>
             </li>
             <li class="flex items-start gap-3">
-              <span class="text-sky-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
-              <span>
-                Delivered pre- and post-campaign insights for India advertisers via <strong class="text-white">Looker Studio</strong> KPI dashboards.
-              </span>
+              <i class="fa-solid fa-caret-right mt-1 text-indigo-400"></i>
+              <span><strong class="text-white">GenAI &amp; Workflow Automation:</strong> Built LLM agents and LangChain workflows to automate insight generation, reporting, and repetitive analyst tasks alongside Apps Script automations.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-caret-right mt-1 text-cyan-400"></i>
+              <span><strong class="text-white">BI &amp; KPI Dashboards:</strong> Built Looker Studio dashboards for campaign KPI tracking, pacing, and performance reporting.</span>
             </li>
           </ul>
 
-          <!-- Toggle Button -->
-          <button type="button" onclick="toggleExpDetails('miq-more', this, '3 more')"
-                  class="mt-3.5 inline-flex items-center gap-1.5 text-xs font-mono text-sky-400 hover:text-sky-300 transition-colors">
-            <span>Show more details (3 more)</span>
-            <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
-          </button>
-
-          <!-- Concise Single-Line Tech Stack -->
-          <p class="mt-4 font-mono text-xs text-slate-400">
-            PySpark &middot; Databricks &middot; Python &middot; SQL &middot; LangChain &middot; AWS S3 &middot; Looker Studio &middot; Apps Script
-          </p>
+          <!-- Tech Stack Tags -->
+          <div class="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">PySpark (Databricks, Unity Catalog)</span>
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">Python</span>
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">SQL</span>
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">LangChain</span>
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">AWS S3</span>
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">Looker Studio</span>
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">Apps Script</span>
+          </div>
         </article>
 
         <!-- Role 2: Tredence Inc. -->
-        <article class="relative">
-          <span class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-3.5 h-3.5 rounded-full bg-indigo-400 ring-4 ring-[#0B0F17]"></span>
-
-          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 mb-4">
+        <article data-exp-category="retail" class="exp-card bento-card rounded-2xl p-6 sm:p-8">
+          <div class="flex flex-col justify-between gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center">
             <div>
-              <h3 class="font-display font-bold text-xl text-white">
-                Consultant (Data Analytics) <span class="text-slate-400 font-normal">&middot;</span> <span class="text-indigo-400">Tredence Inc.</span>
-              </h3>
-              <p class="text-sm text-slate-400">Bengaluru, India</p>
+              <h3 class="font-display text-xl font-bold text-white">Consultant - Data Analytics</h3>
+              <p class="mt-1 text-sm font-medium text-cyan-300">
+                Tredence Inc. <span class="text-slate-500">&bull;</span> <span class="text-slate-400">Bengaluru, India</span>
+              </p>
             </div>
-            <span class="font-mono text-xs text-slate-400">Jul 2022 &ndash; Nov 2024</span>
+            <div class="font-mono text-xs text-slate-400 sm:text-right">
+              <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-slate-300">
+                <i class="fa-regular fa-calendar text-cyan-400"></i>
+                Jul 2022 – Nov 2024
+              </span>
+            </div>
           </div>
 
-          <!-- Top 3 High-Impact Highlights -->
-          <ul class="space-y-3 text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+          <ul class="mt-5 space-y-3 text-sm leading-relaxed text-slate-300">
             <li class="flex items-start gap-3">
-              <span class="text-indigo-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
-              <span>
-                <strong class="text-white">BigQuery SQL Optimization:</strong> Reduced data processed from <strong class="text-indigo-300 font-semibold">1.5 TB to 700 GB (~53% lower compute)</strong> across enterprise retail workloads.
-              </span>
+              <i class="fa-solid fa-caret-right mt-1 text-cyan-400"></i>
+              <span><strong class="text-white">Enterprise Store Analytics:</strong> Built ITA reports to track KPIs across <span class="font-semibold text-white">30,000+ active associates</span> and <span class="font-semibold text-white">2,500+ stores</span> for a leading fashion retail brand.</span>
             </li>
             <li class="flex items-start gap-3">
-              <span class="text-indigo-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
-              <span>
-                <strong class="text-white">Instant Credit Rollout Insights:</strong> Drove analytics that converted <strong class="text-indigo-300 font-semibold">30% of returns into exchanges</strong>, lifting revenue by <strong class="text-indigo-300 font-semibold">11%</strong>.
-              </span>
+              <i class="fa-solid fa-caret-right mt-1 text-emerald-400"></i>
+              <span><strong class="text-white">BigQuery SQL Optimization:</strong> Refactored SQL queries using partitioning, clustering, and join optimization, cutting daily scan volume from <span class="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-xs text-emerald-300">1.5 TB to 700 GB (~53% lower compute)</span>.</span>
             </li>
             <li class="flex items-start gap-3">
-              <span class="text-indigo-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
-              <span>
-                <strong class="text-white">Enterprise Associate Reporting (ITA):</strong> Built and optimized performance reports for <strong class="text-indigo-300 font-semibold">30,000+ active associates across 2,500+ retail stores</strong>.
-              </span>
-            </li>
-          </ul>
-
-          <!-- Expandable Details (2 more) -->
-          <ul id="tredence-more" class="hidden space-y-3 text-sm sm:text-[15px] text-slate-300 leading-relaxed mt-3">
-            <li class="flex items-start gap-3">
-              <span class="text-indigo-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
-              <span>
-                Managed <strong class="text-white">Apache Airflow DAGs</strong> for demand forecasting and built prediction dashboards.
-              </span>
+              <i class="fa-solid fa-caret-right mt-1 text-cyan-400"></i>
+              <span><strong class="text-white">Instant Credit Rollout Insights:</strong> Analyzed post-launch return-to-exchange conversion, demonstrating <span class="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-xs text-amber-300">30% returns converted to exchanges</span> and a <span class="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-xs text-amber-300">+11% revenue lift</span>.</span>
             </li>
             <li class="flex items-start gap-3">
-              <span class="text-indigo-400 mt-1.5 text-[8px]"><i class="fa-solid fa-circle"></i></span>
-              <span>
-                Built Python utilities to automate SQL generation and ER-diagram creation in <strong class="text-white">Atom.Ai</strong>.
-              </span>
+              <i class="fa-solid fa-caret-right mt-1 text-emerald-400"></i>
+              <span><strong class="text-white">Orchestration &amp; Forecasting:</strong> Maintained Airflow DAGs and built demand forecasting dashboards supporting store planning and inventory decisions.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-caret-right mt-1 text-cyan-400"></i>
+              <span><strong class="text-white">Internal Engineering Tooling:</strong> Developed Python utilities for automated SQL generation and ER-diagram creation in <span class="font-semibold text-white">Atom.Ai</span>.</span>
             </li>
           </ul>
 
-          <!-- Toggle Button -->
-          <button type="button" onclick="toggleExpDetails('tredence-more', this, '2 more')"
-                  class="mt-3.5 inline-flex items-center gap-1.5 text-xs font-mono text-indigo-400 hover:text-indigo-300 transition-colors">
-            <span>Show more details (2 more)</span>
-            <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
-          </button>
-
-          <!-- Concise Single-Line Tech Stack -->
-          <p class="mt-4 font-mono text-xs text-slate-400">
-            BigQuery &middot; Tableau &middot; Python &middot; Airflow &middot; Metric Insights &middot; Excel
-          </p>
+          <!-- Tech Stack Tags -->
+          <div class="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">BigQuery</span>
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">Tableau</span>
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">Python</span>
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">Airflow</span>
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">Metric Insights</span>
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">Excel</span>
+            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-slate-300">HTML/CSS &amp; JS</span>
+          </div>
         </article>
 
-        <!-- Compact Single-Line Mention: HnCC BIT Sindri -->
-        <div class="relative pt-1">
-          <span class="absolute -left-[29px] sm:-left-[45px] top-2.5 w-2.5 h-2.5 rounded-full bg-slate-600 ring-4 ring-[#0B0F17]"></span>
-          <p class="text-xs sm:text-sm text-slate-400">
-            <span class="text-slate-300 font-medium">Earlier:</span> Mobile App Developer at <span class="text-slate-200">Hackathon &amp; Coding Club (HnCC), BIT Sindri</span> &mdash; Built Android apps &amp; mentored student developers (2019&ndash;2022).
-          </p>
-        </div>
+        <!-- Role 3: HnCC BIT Sindri -->
+        <article data-exp-category="early" class="exp-card bento-card rounded-2xl p-6 sm:p-8">
+          <div class="flex flex-col justify-between gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center">
+            <div>
+              <h3 class="font-display text-xl font-bold text-white">Mobile Application Developer</h3>
+              <p class="mt-1 text-sm font-medium text-purple-300">
+                HnCC BIT Sindri <span class="text-slate-500">&bull;</span> <span class="text-slate-400">Dhanbad, Jharkhand</span>
+              </p>
+            </div>
+            <div class="font-mono text-xs text-slate-400 sm:text-right">
+              <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-slate-300">
+                <i class="fa-regular fa-calendar text-purple-400"></i>
+                Nov 2019 – Jun 2022
+              </span>
+            </div>
+          </div>
+
+          <ul class="mt-5 space-y-3 text-sm leading-relaxed text-slate-300">
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-caret-right mt-1 text-purple-400"></i>
+              <span>Developed Android applications using <span class="font-mono text-xs text-slate-200">Java, XML, SQL, and REST APIs</span>, shipping a spam removal app that reached <span class="rounded bg-purple-500/15 px-1.5 py-0.5 font-mono text-xs text-purple-300">20,000+ downloads</span> in its first week.</span>
+            </li>
+          </ul>
+        </article>
 
       </div>
     </section>
 
-    <!-- ==================== CLEAN 2-COLUMN PROJECTS GRID ==================== -->
-    <section id="projects" class="scroll-mt-20 py-20 sm:py-24 border-t border-slate-800/70 reveal">
-      <div class="mb-12">
-        <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Selected Work</p>
-        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1.5">Featured Projects</h2>
+    <!-- PROJECTS SECTION -->
+    <section id="projects" class="scroll-mt-20 py-14 border-t border-white/10">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-cyan-400">Selected Builds</span>
+          <h2 class="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">Featured Projects</h2>
+        </div>
+
+        <!-- Project Category Filter Pills -->
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
+          <button onclick="filterProjects('all', this)" class="proj-pill filter-pill active rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/30">
+            All Projects
+          </button>
+          <button onclick="filterProjects('genai', this)" class="proj-pill filter-pill rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/30">
+            GenAI &amp; LLMs
+          </button>
+          <button onclick="filterProjects('ml', this)" class="proj-pill filter-pill rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/30">
+            ML &amp; Analytics
+          </button>
+          <button onclick="filterProjects('geospatial', this)" class="proj-pill filter-pill rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/30">
+            Geospatial &amp; Mobile
+          </button>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+      <!-- Projects Bento Grid -->
+      <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+
         <!-- Project 1: YouTube RAG Q&A Chatbot -->
-        <article class="surface-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-4">
-              <h3 class="font-display font-bold text-lg sm:text-xl text-white">YouTube RAG Q&amp;A Chatbot</h3>
-              <a href="https://github.com/anubhaw19" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-sky-400 transition-colors shrink-0">
-                <span>GitHub</span>
-                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-              </a>
+        <article data-proj-category="genai" class="proj-card bento-card flex flex-col justify-between rounded-2xl p-6 sm:p-7">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-indigo-300">
+                <i class="fa-solid fa-robot"></i> GenAI &amp; RAG
+              </span>
+              <span class="font-mono text-xs text-slate-400">Semantic Video QA</span>
             </div>
-            <p class="text-sm text-slate-300 leading-relaxed">
-              Interactive Streamlit GenAI app enabling real-time Q&amp;A over long-form YouTube videos. Combines automated transcript extraction, semantic text chunking, Gemini embeddings, and FAISS vector search.
-            </p>
-            <p class="text-xs font-medium text-sky-300">
-              Outcome: Low-latency conversational retrieval with intelligent transcript &amp; index caching.
+
+            <h3 class="mt-4 font-display text-xl font-bold text-white">YouTube RAG Q&amp;A Chatbot</h3>
+
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+              Built a Streamlit application that indexes YouTube transcripts into <span class="font-semibold text-white">FAISS</span> and generates context-grounded answers using <span class="font-semibold text-white">Gemini</span>, enabling interactive Q&amp;A across long-form video content.
             </p>
           </div>
-          <div class="pt-6 mt-6 border-t border-slate-800/80 flex flex-wrap gap-2">
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Python</span>
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Streamlit</span>
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">FAISS</span>
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Gemini</span>
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">RAG</span>
+
+          <div class="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">Python</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">Streamlit</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">FAISS</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">Gemini</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">RAG</span>
           </div>
         </article>
 
         <!-- Project 2: Customer Behavior & Churn Prediction -->
-        <article class="surface-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-4">
-              <h3 class="font-display font-bold text-lg sm:text-xl text-white">Customer Behavior &amp; Churn Prediction</h3>
-              <a href="https://github.com/Anubhaw19/Projects/tree/main/Analyzing%20Customer%20Behavior%20and%20Churn%20Prediction%20in%20Retail" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-sky-400 transition-colors shrink-0">
-                <span>GitHub</span>
-                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-              </a>
+        <article data-proj-category="ml" class="proj-card bento-card flex flex-col justify-between rounded-2xl p-6 sm:p-7">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-cyan-300">
+                <i class="fa-solid fa-brain"></i> Predictive ML
+              </span>
+              <span class="font-mono text-xs text-slate-400">15 Fashion Brands</span>
             </div>
-            <p class="text-sm text-slate-300 leading-relaxed">
-              Analyzed multi-brand purchasing patterns across 15 top fashion retail brands to model customer churn risk and evaluate promotional responsiveness across cohorts.
-            </p>
-            <p class="text-xs font-medium text-sky-300">
-              Outcome: Actionable retention drivers to optimize targeted promotional campaigns.
+
+            <h3 class="mt-4 font-display text-xl font-bold text-white">Customer Behavior &amp; Churn Prediction</h3>
+
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+              Built churn prediction models across <span class="font-semibold text-white">15 top fashion retail brands</span> to identify high-risk segments and surface actionable retention drivers for lifecycle marketing.
             </p>
           </div>
-          <div class="pt-6 mt-6 border-t border-slate-800/80 flex flex-wrap gap-2">
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Python</span>
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">scikit-learn</span>
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">ML</span>
+
+          <div class="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">Python</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">scikit-learn</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">Machine Learning</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">Retail Analytics</span>
           </div>
         </article>
 
-        <!-- Project 3: Jharia Coalfields Change Detection -->
-        <article class="surface-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-4">
-              <h3 class="font-display font-bold text-lg sm:text-xl text-white">Jharia Coalfields Change Detection</h3>
-              <a href="https://medium.com/@anubhaw19/analysis-of-change-detection-of-jharia-coalfields-using-google-earth-engine-e207b02dce61" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-sky-400 transition-colors shrink-0">
-                <span>Medium</span>
+        <!-- Project 3: Vegetation Analysis - Jharia Coalfields -->
+        <article data-proj-category="geospatial" class="proj-card bento-card flex flex-col justify-between rounded-2xl p-6 sm:p-7">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300">
+                <i class="fa-solid fa-satellite"></i> Geospatial Remote Sensing
+              </span>
+              <a href="https://medium.com/@anubhaw19/vegetation-cover-change-detection-in-jharia-coalfields-using-google-earth-engine-7c90822a2a8f" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-emerald-300 transition hover:border-emerald-400/50 hover:bg-emerald-500/10">
+                <span>Medium Article</span>
                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
               </a>
             </div>
-            <p class="text-sm text-slate-300 leading-relaxed">
-              20-year satellite geospatial analysis (2000&ndash;2020) using Google Earth Engine to measure long-term environmental shifts across the Jharia coalfield region.
-            </p>
-            <p class="text-xs font-medium text-sky-300">
-              Outcome: Quantified +11.51% built-up area, -5.50% vegetation, and -28.57% surface water bodies.
+
+            <h3 class="mt-4 font-display text-xl font-bold text-white">Vegetation Analysis — Jharia Coalfields</h3>
+
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+              Analyzed 20 years of land-use change (<span class="font-mono text-xs text-white">2000–2020</span>) in <span class="font-semibold text-white">Google Earth Engine</span>, quantifying <span class="text-amber-300 font-medium">+11.51% built-up area</span>, <span class="text-rose-300 font-medium">-5.50% vegetation</span>, and <span class="text-cyan-300 font-medium">-28.57% water bodies</span>.
             </p>
           </div>
-          <div class="pt-6 mt-6 border-t border-slate-800/80 flex flex-wrap gap-2">
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Google Earth Engine</span>
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Remote Sensing</span>
+
+          <div class="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">Google Earth Engine</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">NDVI / Remote Sensing</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">Geospatial Analytics</span>
           </div>
         </article>
 
         <!-- Project 4: 3C Coding Contests Calendar App -->
-        <article class="surface-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-4">
-              <h3 class="font-display font-bold text-lg sm:text-xl text-white">3C Coding Contests Calendar App</h3>
-              <a href="https://github.com/hnccbits/3C-Coding-Contests-Calendar-App" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-sky-400 transition-colors shrink-0">
-                <span>GitHub</span>
-                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+        <article data-proj-category="geospatial" class="proj-card bento-card flex flex-col justify-between rounded-2xl p-6 sm:p-7">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-lg bg-purple-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-purple-300">
+                <i class="fa-brands fa-android"></i> Android Mobile App
+              </span>
+              <a href="https://github.com/Anubhaw19/Coding-Contest-Calendar" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-purple-300 transition hover:border-purple-400/50 hover:bg-purple-500/10">
+                <i class="fa-brands fa-github"></i>
+                <span>GitHub Repo</span>
               </a>
             </div>
-            <p class="text-sm text-slate-300 leading-relaxed">
-              Native Android app tracking live and upcoming competitive programming contests across 8 platforms (LeetCode, Codeforces, CodeChef, AtCoder) in one unified feed.
-            </p>
-            <p class="text-xs font-medium text-sky-300">
-              Outcome: One-tap Google Calendar reminders and automated contest alerts for student coders.
+
+            <h3 class="mt-4 font-display text-xl font-bold text-white">3C — Coding Contests Calendar App</h3>
+
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+              Built an Android app tracking live and upcoming competitive programming contests across <span class="font-semibold text-white">8 major coding platforms</span> with one-tap Google Calendar reminders and push alerts.
             </p>
           </div>
-          <div class="pt-6 mt-6 border-t border-slate-800/80 flex flex-wrap gap-2">
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Java</span>
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">REST API</span>
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Firebase</span>
-            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-canvas text-slate-300 border border-slate-800">Android</span>
+
+          <div class="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">Java</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">REST API</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">Calendar API</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">Retrofit</span>
+            <span class="rounded-md bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-slate-300">Firebase</span>
           </div>
         </article>
+
       </div>
     </section>
 
-    <!-- ==================== STREAMLINED SKILLS, CERTIFICATIONS & RECOGNITION ==================== -->
-    <section id="skills-certs" class="scroll-mt-20 py-20 sm:py-24 border-t border-slate-800/70 reveal">
-      <div class="mb-12">
-        <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Capabilities &amp; Credentials</p>
-        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1.5">Skills, Certifications &amp; Recognition</h2>
+    <!-- SKILLS, CERTIFICATIONS, AWARDS & EDUCATION SECTION -->
+    <section id="skills-certs" class="scroll-mt-20 py-14 border-t border-white/10">
+      <div>
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">Capabilities &amp; Credentials</span>
+        <h2 class="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">Technical Stack, Certifications &amp; Recognition</h2>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-        <!-- Left Column: Core Stack (6 cols) -->
-        <div class="lg:col-span-6 space-y-6">
-          <h3 class="font-display font-bold text-lg text-white border-b border-slate-800 pb-3">Core Stack</h3>
+      <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
 
-          <div class="space-y-5">
-            <div>
-              <div class="font-mono text-xs uppercase tracking-wider text-slate-400 mb-2">Languages</div>
-              <p class="text-sm text-slate-200 leading-relaxed">
-                Python &middot; PySpark &middot; SQL &middot; Google Apps Script &middot; HTML/CSS
-              </p>
+        <!-- Left Column (7 cols): Categorized Technical Stack -->
+        <div class="bento-card rounded-2xl p-6 sm:p-8 lg:col-span-7 space-y-6">
+          <div class="flex items-center justify-between border-b border-white/10 pb-4">
+            <h3 class="font-display text-lg font-bold text-white">Technical Stack</h3>
+            <span class="font-mono text-xs text-slate-400">Production Tooling</span>
+          </div>
+
+          <!-- Category 1: Languages -->
+          <div>
+            <div class="mb-2.5 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-indigo-300">
+              <i class="fa-solid fa-code"></i>
+              <span>Languages</span>
             </div>
-
-            <div>
-              <div class="font-mono text-xs uppercase tracking-wider text-slate-400 mb-2">Data &amp; Cloud</div>
-              <p class="text-sm text-slate-200 leading-relaxed">
-                Databricks (Unity Catalog) &middot; Google BigQuery &middot; AWS S3 &middot; GCS &middot; Apache Airflow &middot; GCP &middot; AWS &middot; Docker &middot; Git
-              </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-xl border border-indigo-500/25 bg-indigo-500/10 px-3 py-1.5 font-mono text-xs font-medium text-indigo-200">Python</span>
+              <span class="rounded-xl border border-indigo-500/25 bg-indigo-500/10 px-3 py-1.5 font-mono text-xs font-medium text-indigo-200">SQL</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Java</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">JavaScript</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">HTML / CSS</span>
             </div>
+          </div>
 
-            <div>
-              <div class="font-mono text-xs uppercase tracking-wider text-slate-400 mb-2">GenAI &amp; ML</div>
-              <p class="text-sm text-slate-200 leading-relaxed">
-                LangChain &middot; LLM Agents &middot; RAG &middot; FAISS &middot; Gemini &middot; Machine Learning &middot; NLP
-              </p>
+          <!-- Category 2: Data Platforms -->
+          <div>
+            <div class="mb-2.5 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-cyan-300">
+              <i class="fa-solid fa-database"></i>
+              <span>Data Platforms &amp; Orchestration</span>
             </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-xl border border-cyan-500/25 bg-cyan-500/10 px-3 py-1.5 font-mono text-xs font-medium text-cyan-200">Databricks</span>
+              <span class="rounded-xl border border-cyan-500/25 bg-cyan-500/10 px-3 py-1.5 font-mono text-xs font-medium text-cyan-200">PySpark</span>
+              <span class="rounded-xl border border-cyan-500/25 bg-cyan-500/10 px-3 py-1.5 font-mono text-xs font-medium text-cyan-200">BigQuery</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Unity Catalog</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Apache Airflow</span>
+            </div>
+          </div>
 
-            <div>
-              <div class="font-mono text-xs uppercase tracking-wider text-slate-400 mb-2">BI &amp; Reporting</div>
-              <p class="text-sm text-slate-200 leading-relaxed">
-                Tableau &middot; Looker Studio &middot; Power BI &middot; Advanced Excel &middot; Google Sheets &middot; Executive PowerPoint
-              </p>
+          <!-- Category 3: GenAI & ML -->
+          <div>
+            <div class="mb-2.5 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-emerald-300">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>GenAI &amp; Machine Learning</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs font-medium text-emerald-200">LangChain</span>
+              <span class="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs font-medium text-emerald-200">LLM Agents</span>
+              <span class="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs font-medium text-emerald-200">RAG Pipelines</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">FAISS</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Gemini API</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">scikit-learn</span>
+            </div>
+          </div>
+
+          <!-- Category 4: BI & Reporting -->
+          <div>
+            <div class="mb-2.5 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-amber-300">
+              <i class="fa-solid fa-chart-pie"></i>
+              <span>BI &amp; Reporting</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Looker Studio</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Tableau</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Metric Insights</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Advanced Excel</span>
+            </div>
+          </div>
+
+          <!-- Category 5: Cloud & Tools -->
+          <div>
+            <div class="mb-2.5 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-purple-300">
+              <i class="fa-solid fa-cloud"></i>
+              <span>Cloud &amp; Automation Tools</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">AWS S3</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Google Cloud (GCP)</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Microsoft Azure</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Google Apps Script</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Streamlit</span>
+              <span class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">Git</span>
             </div>
           </div>
         </div>
 
-        <!-- Right Column: Certifications & Recognition (6 cols) -->
-        <div class="lg:col-span-6 space-y-8">
-          <!-- Certifications Checklist -->
-          <div class="space-y-4">
-            <h3 class="font-display font-bold text-lg text-white border-b border-slate-800 pb-3">Certifications</h3>
-            <ul class="space-y-3 text-sm text-slate-200">
-              <li class="flex items-start gap-3">
-                <i class="fa-solid fa-circle-check text-sky-400 mt-1 text-xs shrink-0"></i>
-                <span>Google Cloud Certified Professional Data Engineer</span>
+        <!-- Right Column (5 cols): Certifications, Awards & Education -->
+        <div class="space-y-6 lg:col-span-5">
+
+          <!-- Certifications Card -->
+          <div class="bento-card rounded-2xl p-6">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+              <h3 class="font-display text-lg font-bold text-white">Certifications</h3>
+              <span class="rounded-full bg-indigo-500/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-indigo-300">4 Verified</span>
+            </div>
+
+            <ul class="mt-4 space-y-3 text-sm">
+              <li class="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+                <i class="fa-brands fa-google mt-0.5 text-cyan-400"></i>
+                <div>
+                  <p class="font-semibold text-white">Google Cloud Professional Data Engineer</p>
+                  <p class="font-mono text-[11px] text-slate-400">Google Cloud</p>
+                </div>
               </li>
-              <li class="flex items-start gap-3">
-                <i class="fa-solid fa-circle-check text-sky-400 mt-1 text-xs shrink-0"></i>
-                <span>Google Cloud Certified Associate Cloud Engineer</span>
+              <li class="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+                <i class="fa-brands fa-google mt-0.5 text-cyan-400"></i>
+                <div>
+                  <p class="font-semibold text-white">Google Cloud Associate Cloud Engineer</p>
+                  <p class="font-mono text-[11px] text-slate-400">Google Cloud</p>
+                </div>
               </li>
-              <li class="flex items-start gap-3">
-                <i class="fa-solid fa-circle-check text-sky-400 mt-1 text-xs shrink-0"></i>
-                <span>Databricks Certified Data Engineer Associate</span>
+              <li class="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+                <i class="fa-solid fa-layer-group mt-0.5 text-rose-400"></i>
+                <div>
+                  <p class="font-semibold text-white">Databricks Certified Data Engineer Associate</p>
+                  <p class="font-mono text-[11px] text-slate-400">Databricks</p>
+                </div>
               </li>
-              <li class="flex items-start gap-3">
-                <i class="fa-solid fa-circle-check text-sky-400 mt-1 text-xs shrink-0"></i>
-                <span>Microsoft Certified: Azure Fundamentals (AZ-900)</span>
+              <li class="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+                <i class="fa-brands fa-microsoft mt-0.5 text-indigo-400"></i>
+                <div>
+                  <p class="font-semibold text-white">Microsoft Certified: Azure Fundamentals (AZ-900)</p>
+                  <p class="font-mono text-[11px] text-slate-400">Microsoft</p>
+                </div>
               </li>
             </ul>
           </div>
 
-          <!-- Compact Honors & Education Summary -->
-          <div class="space-y-4 pt-2 border-t border-slate-800/80">
-            <div class="text-sm text-slate-300 leading-relaxed">
-              <span class="font-semibold text-white">Awards:</span> MiQ Impact Award (Q4 2025, Q3 2026); &ldquo;Quick of the Block&rdquo; &amp; &ldquo;Pat on the Back&rdquo; (Tredence); 6/110 in Code Warrior Hackathon.
+          <!-- Awards & Recognition Card -->
+          <div class="bento-card rounded-2xl p-6">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+              <h3 class="font-display text-lg font-bold text-white">Awards &amp; Recognition</h3>
+              <i class="fa-solid fa-trophy text-amber-400"></i>
             </div>
-            <div class="text-sm text-slate-300 leading-relaxed">
-              <span class="font-semibold text-white">Education:</span> B.Tech, Mining Engineering &mdash; BIT Sindri (CGPA: 8.95, 2018&ndash;2022).
+
+            <ul class="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-300">
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-award mt-1 text-amber-400"></i>
+                <span><strong class="text-white">MiQ Impact Award</strong> — Q4 2025 &amp; Q3 2026</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-award mt-1 text-cyan-400"></i>
+                <span><strong class="text-white">Tredence Recognition</strong> — "Quick of the Block" &amp; "Pat on the Back"</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-medal mt-1 text-indigo-400"></i>
+                <span><strong class="text-white">6th / 110 Teams</strong> — Code Warrior Hackathon</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Education Card -->
+          <div class="bento-card rounded-2xl p-6">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+              <h3 class="font-display text-lg font-bold text-white">Education</h3>
+              <i class="fa-solid fa-graduation-cap text-indigo-400"></i>
+            </div>
+
+            <div class="mt-4">
+              <h4 class="font-semibold text-white">B.Tech, Mining Engineering</h4>
+              <p class="mt-0.5 text-xs text-slate-300">Birsa Institute of Technology, Sindri</p>
+              <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-slate-400">
+                <span>Aug 2018 – Jun 2022</span>
+                <span class="rounded-md bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-300">CGPA: 8.95</span>
+              </div>
             </div>
           </div>
+
         </div>
       </div>
     </section>
 
-    <!-- ==================== MINIMALIST CONTACT STRIP & FOOTER ==================== -->
-    <section id="contact" class="scroll-mt-20 pt-10 pb-20 sm:pb-28 reveal">
-      <div class="surface-card rounded-2xl p-8 sm:p-10">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div class="space-y-1.5">
-            <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Contact</p>
-            <h2 class="font-display font-bold text-2xl text-white">Let&rsquo;s build something impactful.</h2>
-            <p class="text-sm text-slate-400">Reach out directly via email, phone, or social profiles.</p>
+    <!-- CONTACT & FOOTER SECTION -->
+    <footer id="contact" class="scroll-mt-20 py-14 border-t border-white/10">
+      <div class="bento-card rounded-3xl p-8 sm:p-10">
+        <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div class="lg:col-span-7 space-y-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-400">Get In Touch</span>
+            <h2 class="font-display text-2xl font-bold text-white sm:text-3xl">
+              Let’s build scalable data &amp; GenAI systems together.
+            </h2>
+            <p class="max-w-xl text-sm leading-relaxed text-slate-300">
+              Open to conversations around Analytics Engineering, Data Engineering, and LLM/GenAI Automation roles. Reach out directly or copy my contact details with one click.
+            </p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <button type="button" onclick="copyEmail()"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 hover:bg-sky-400 transition-colors">
-              <i class="fa-regular fa-copy"></i>
-              <span id="emailBtnText">work.anubhaw@gmail.com</span>
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <!-- One-Click Copy Email -->
+            <button onclick="copyText('work.anubhaw@gmail.com', 'Email copied: work.anubhaw@gmail.com')" class="group flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-left transition hover:border-indigo-400/50 hover:bg-white/[0.08]">
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-300">
+                  <i class="fa-regular fa-envelope"></i>
+                </div>
+                <div>
+                  <span class="block font-mono text-[11px] text-slate-400">EMAIL (CLICK TO COPY)</span>
+                  <span class="font-mono text-xs font-semibold text-white sm:text-sm">work.anubhaw@gmail.com</span>
+                </div>
+              </div>
+              <i class="fa-regular fa-copy text-slate-400 transition group-hover:text-indigo-300"></i>
             </button>
 
-            <a href="tel:+919304165899"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-canvas text-slate-200 border border-slate-800 hover:border-slate-700 transition-colors">
-              <i class="fa-solid fa-phone text-slate-400 text-xs"></i>
-              <span>+91-9304165899</span>
-            </a>
+            <!-- One-Click Copy Phone -->
+            <button onclick="copyText('+91-9304165899', 'Phone copied: +91-9304165899')" class="group flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-left transition hover:border-cyan-400/50 hover:bg-white/[0.08]">
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300">
+                  <i class="fa-solid fa-phone"></i>
+                </div>
+                <div>
+                  <span class="block font-mono text-[11px] text-slate-400">PHONE (CLICK TO COPY)</span>
+                  <span class="font-mono text-xs font-semibold text-white sm:text-sm">+91-9304165899</span>
+                </div>
+              </div>
+              <i class="fa-regular fa-copy text-slate-400 transition group-hover:text-cyan-300"></i>
+            </button>
 
-            <a href="https://linkedin.com/in/anubhaw19" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-canvas text-slate-200 border border-slate-800 hover:border-slate-700 transition-colors">
-              <i class="fa-brands fa-linkedin text-sky-400"></i>
-              <span>LinkedIn</span>
-            </a>
-
-            <a href="https://github.com/anubhaw19" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-canvas text-slate-200 border border-slate-800 hover:border-slate-700 transition-colors">
-              <i class="fa-brands fa-github"></i>
-              <span>GitHub</span>
-            </a>
+            <!-- Direct Social Links -->
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <a href="https://linkedin.com/in/anubhaw19" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-3 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-300">
+                <i class="fa-brands fa-linkedin text-sm"></i>
+                <span>LinkedIn</span>
+              </a>
+              <a href="https://github.com/anubhaw19" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-3 text-xs font-semibold text-slate-200 transition hover:border-indigo-400/50 hover:text-indigo-300">
+                <i class="fa-brands fa-github text-sm"></i>
+                <span>GitHub</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
 
-      <footer class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-slate-500">
-        <span>&copy; 2026 Anubhaw Kumar Sharma</span>
-        <span>Bengaluru, India</span>
-      </footer>
-    </section>
+      <!-- Bottom Copyright Bar -->
+      <div class="mt-8 flex flex-col items-center justify-between gap-3 text-xs text-slate-500 sm:flex-row">
+        <p>&copy; 2026 Anubhaw Kumar Sharma. All rights reserved.</p>
+        <p class="font-mono">Bengaluru, India &bull; Analytics Engineering &amp; GenAI</p>
+      </div>
+    </footer>
 
   </main>
 
-  <!-- One-Click Copy Toast -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
-    <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-surface border border-sky-500/40 shadow-lg text-xs sm:text-sm text-slate-100">
-      <i class="fa-solid fa-circle-check text-sky-400"></i>
-      <span>Copied <strong class="font-mono text-sky-300">work.anubhaw@gmail.com</strong></span>
-    </div>
-  </div>
-
-  <!-- Minimal Self-Contained JS -->
+  <!-- Interactive Scripts -->
   <script>
     // Mobile Menu Toggle
-    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-    const mobileMenu = document.getElementById('mobileMenu');
-    const mobileMenuIcon = document.getElementById('mobileMenuIcon');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileLinks = document.querySelectorAll('.mobile-nav-link');
 
     mobileMenuBtn.addEventListener('click', () => {
-      const isHidden = mobileMenu.classList.toggle('hidden');
-      mobileMenuIcon.className = isHidden ? 'fa-solid fa-bars text-base' : 'fa-solid fa-xmark text-base';
+      mobileMenu.classList.toggle('hidden');
     });
 
-    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+    mobileLinks.forEach(link => {
       link.addEventListener('click', () => {
         mobileMenu.classList.add('hidden');
-        mobileMenuIcon.className = 'fa-solid fa-bars text-base';
       });
     });
 
-    // Progressive Disclosure Toggle for Experience Bullets
-    function toggleExpDetails(listId, btn, countLabel) {
-      const list = document.getElementById(listId);
-      const labelSpan = btn.querySelector('span');
-      const icon = btn.querySelector('i');
-      const isHidden = list.classList.toggle('hidden');
+    // Toast Notification Helper
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
 
-      if (isHidden) {
-        labelSpan.textContent = `Show more details (${countLabel})`;
-        icon.style.transform = 'rotate(0deg)';
-      } else {
-        labelSpan.textContent = 'Show less';
-        icon.style.transform = 'rotate(180deg)';
-      }
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2600);
     }
 
-    // One-Click Copy Email (iFrame-safe)
-    function copyEmail() {
-      const email = 'work.anubhaw@gmail.com';
-      const tempInput = document.createElement('input');
-      tempInput.value = email;
-      document.body.appendChild(tempInput);
-      tempInput.select();
+    // Reliable Clipboard Copy (iframe-safe fallback)
+    function copyText(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
       try {
         document.execCommand('copy');
-        showToast();
+        showToast(successMsg || 'Copied to clipboard!');
       } catch (err) {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(email).then(showToast);
-        }
+        showToast('Unable to copy automatically.');
       }
-      document.body.removeChild(tempInput);
+      document.body.removeChild(textarea);
     }
 
-    function showToast() {
-      const toast = document.getElementById('toast');
-      const btnText = document.getElementById('emailBtnText');
-      toast.classList.remove('translate-y-20', 'opacity-0');
-      if (btnText) btnText.textContent = 'Copied!';
+    // Hero Terminal Tab Switcher
+    let activeHeroTab = 'profile';
+    function switchHeroTab(tab) {
+      activeHeroTab = tab;
+      const profileTab = document.getElementById('tab-profile');
+      const metricsTab = document.getElementById('tab-metrics');
+      const profileCode = document.getElementById('code-profile');
+      const metricsCode = document.getElementById('code-metrics');
 
-      setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-        if (btnText) btnText.textContent = 'work.anubhaw@gmail.com';
-      }, 2500);
+      if (tab === 'profile') {
+        profileTab.classList.add('active');
+        profileTab.classList.remove('text-slate-400');
+        metricsTab.classList.remove('active');
+        metricsTab.classList.add('text-slate-400');
+        profileCode.classList.remove('hidden');
+        metricsCode.classList.add('hidden');
+      } else {
+        metricsTab.classList.add('active');
+        metricsTab.classList.remove('text-slate-400');
+        profileTab.classList.remove('active');
+        profileTab.classList.add('text-slate-400');
+        metricsCode.classList.remove('hidden');
+        profileCode.classList.add('hidden');
+      }
     }
 
-    // Gentle Scroll Reveal
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('active');
+    function copyHeroTerminal() {
+      const targetId = activeHeroTab === 'profile' ? 'code-profile' : 'code-metrics';
+      const rawText = document.getElementById(targetId).innerText;
+      const fileName = activeHeroTab === 'profile' ? 'profile.json' : 'impact_metrics.py';
+      copyText(rawText, `Copied ${fileName} to clipboard!`);
+    }
+
+    // Experience Filter
+    function filterExperience(category, btn) {
+      document.querySelectorAll('#experience .filter-pill').forEach(pill => pill.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.exp-card').forEach(card => {
+        if (category === 'all' || card.dataset.expCategory === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
         }
       });
-    }, { threshold: 0.08 });
+    }
 
-    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+    // Projects Filter
+    function filterProjects(category, btn) {
+      document.querySelectorAll('.proj-pill').forEach(pill => pill.classList.remove('active'));
+      btn.classList.add('active');
 
-    // Reading Progress Bar & Active Section Link Highlighting
-    const sections = document.querySelectorAll('section[id]');
-    const navLinks = document.querySelectorAll('.nav-link');
-    const progressBar = document.getElementById('readingProgress');
-
-    window.addEventListener('scroll', () => {
-      // Progress Bar
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-      progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
-
-      // Active Nav Highlight
-      let current = '';
-      sections.forEach(section => {
-        if (scrollTop >= section.offsetTop - 140) {
-          current = section.getAttribute('id');
+      document.querySelectorAll('.proj-card').forEach(card => {
+        if (category === 'all' || card.dataset.projCategory === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
         }
       });
-
-      navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href') === `#${current}`) {
-          link.classList.add('active');
-        }
-      });
-    });
+    }
   </script>
 </body>
 </html>
